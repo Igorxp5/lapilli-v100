@@ -5,6 +5,7 @@
 #include "basalt/kernels/cpu/expert.hpp"
 #include "basalt/kernels/cpu/iq_avx512.hpp"
 #include "basalt/kernels/cpu/iq_avx2.hpp"
+#include "basalt/kernels/cpu/iq_avx1.hpp"
 #include "basalt/kernels/cpu/kq_avx2.hpp"
 #include "basalt/kernels/cpu/nvfp4_avx512.hpp"
 #include "basalt/kernels/cpu/nvfp4_avx2.hpp"
@@ -142,7 +143,11 @@ void native_quant_act(const NativeFmt& f, const float* x, void* dst) {
             quantize_q8_K_avx512(x, dst, f.n_embd);
             return;
         }
-        quantize_q8_K_avx2(x, dst, f.n_embd);   // the engine runs on AVX2 CPUs at least
+        if (cpu_avx2_ok()) {
+            quantize_q8_K_avx2(x, dst, f.n_embd);
+            return;
+        }
+        q8k_quant_avx1(x, dst, f.n_embd);   // AVX-only CPUs
         return;
     }
     traits(f.gu_act)->from_float(x, dst, f.n_embd);
@@ -161,6 +166,8 @@ void native_gu_rows(const NativeFmt& f, const uint8_t* blob, const void* const* 
     static const bool avx512 = cpu_avx512_ok();
     static const bool avx2 = cpu_avx2_ok();
     static const bool cpu512 = avx512;
+    // AVX-only CPUs (Xeon E5 v1/v2, Sandy/Ivy Bridge): the 128-bit multi-token rows (iq_avx1.cpp).
+    static const bool avx1 = !avx2 && cpu_avx1_ok();
     if (f.up_type != f.gu_type) {   // gate and up of two types: each half on its type's row kernel
         if (f.swiglu_limit <= 0.f && f.tail == 0) {
             if (avx512 && iq512_supported(f.gu_type) && iq512_supported(f.up_type)) {
@@ -171,19 +178,28 @@ void native_gu_rows(const NativeFmt& f, const uint8_t* blob, const void* const* 
                 gu_rows_mixed(iq256_rows, f, blob, act, nt, ff, r0, r1);
                 return;
             }
+            if (avx1 && iq128_supported(f.gu_type) && iq128_supported(f.up_type)) {
+                gu_rows_mixed(iq128_rows, f, blob, act, nt, ff, r0, r1);
+                return;
+            }
         }
         if (f.swiglu_limit > 0.f) gu_rows_ggml<true>(f, blob, act, nt, ff, r0, r1, 1.f, 1.f);
         else gu_rows_ggml<false>(f, blob, act, nt, ff, r0, r1, 1.f, 1.f);
         return;
     }
     // the multi-token kernels have the plain SwiGLU built in: a limited layer takes the ggml dot below
-    if (f.swiglu_limit <= 0.f && (iq512_supported(f.gu_type) || (!cpu512 && iq256_supported(f.gu_type)))) {
+    if (f.swiglu_limit <= 0.f && (iq512_supported(f.gu_type) || (!cpu512 && iq256_supported(f.gu_type)) ||
+                                  (avx1 && iq128_supported(f.gu_type)))) {
         if (avx512 && iq512_supported(f.gu_type)) {
             iq512_gu_rows(f.gu_type, blob, f.gu_row, f.up_off, (int) f.n_embd, act, nt, ff, r0, r1);
             return;
         }
         if (avx2 && iq256_supported(f.gu_type)) {
             iq256_gu_rows(f.gu_type, blob, f.gu_row, f.up_off, (int) f.n_embd, act, nt, ff, r0, r1);
+            return;
+        }
+        if (avx1 && iq128_supported(f.gu_type)) {
+            iq128_gu_rows(f.gu_type, blob, f.gu_row, f.up_off, (int) f.n_embd, act, nt, ff, r0, r1);
             return;
         }
     }
@@ -223,6 +239,11 @@ void native_down_rows(const NativeFmt& f, const uint8_t* blob, const void* const
     // the ggml dot is single-token.
     if (cpu_avx2_ok() && f.d_type == 20 && iq4nl256_fits((int) f.n_ff)) {   // the same rule as the gate/up rows
         iq4nl256_down_rows(blob + f.down_off, f.d_row, (int) f.n_ff, hq, nt, out, r0, r1);
+        return;
+    }
+    // AVX-only CPUs: the 128-bit IQ4_NL (20) and Q2_0 (42) down rows (iq_avx1.cpp).
+    if (!cpu_avx2_ok() && cpu_avx1_ok() && iq128_down_supported(f.d_type)) {
+        iq128_down_rows(f.d_type, blob + f.down_off, f.d_row, (int) f.n_ff, hq, nt, out, r0, r1);
         return;
     }
     const ggml_vec_dot_t dot = traits(f.d_type)->vec_dot;
