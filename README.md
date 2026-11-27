@@ -188,7 +188,8 @@ window, so a drafter changes the speed, never the answer.
   at 16K, +65% at 32K on the 27B), the prompt attention and a one-pass decode attention on WMMA.
 - **The Monitor in five sections** (Overview, Requests, Slots, Hardware, Logs) and an **Experts tab**: every expert drawn by
   where it lives (VRAM, the second card, RAM, the file) and how often it is read. From upstream Basalt's console (MIT).
-- **The chat page**: the maximum length goes up to the model's context; a phone-sized Monitor.
+- **The chat page**: the maximum length goes up to the model's context; a phone-sized Monitor; a header Load / Unload that
+  frees the GPU and brings the model back.
 - **`basalt-bench --depth-decode N`**: the writing speed after each long prompt.
 
 The previous release, [v0.4.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.4.0-v100.1) (the Flash-Next

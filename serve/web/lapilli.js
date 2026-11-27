@@ -192,27 +192,34 @@ $("cle-api").onchange = () => {
 
 // ------------------------------------------------------------------ metrics (/metrics), every second
 let mesures = null, echecs = 0, cleAvertie = false, minuterieReleve = null, releveEnVol = false, releverEncore = false;
+let releveNumero = 0, tenueModele = null, opModele = null;   // the header button: see "Load / Unload" below
 async function relever() {
   if (releveEnVol) { releverEncore = true; return; }         // one poll at a time: this one runs again right after
   releveEnVol = true;
+  const numero = ++releveNumero;                 // taken before the fetch: a sample that started before a control POST is stale
   clearTimeout(minuterieReleve);
   try {
     // the expert map's arrays only for the Experts tab (24,576 experts make hundreds of KB): a summary otherwise
     const r = await fetch(vue === "experts" ? "metrics?experts=full" : "metrics", {cache: "no-store", headers: entetes()});
     if (r.status === 401) {
       poserPastille("horsligne", "API key required");
+      boutonModele(null);
       $("champ-cle").hidden = false;
       if (!cleAvertie) { cleAvertie = true; annonce("alerte", "API key required", "This server requires a key: add it under About.", 8000); }
     } else if (!r.ok) {
       throw await refus(r);
     } else {
       mesures = await r.json();
+      if (tenueModele) {
+        if (numero > tenueModele.apres) tenueModele = null;             // a poll that started after the POST agrees
+        else mesures.live = Object.assign({}, mesures.live, {state: tenueModele.etat, queued: 0});
+      }
       if (echecs >= 3) annonce("succes", "Server reachable again", "", 3000);
       echecs = 0;
       dessinerMesures(mesures);
     }
   } catch (e) {
-    if (++echecs === 3) { poserPastille("horsligne", "Server unreachable"); if (enCours) activite(); }
+    if (++echecs === 3) { poserPastille("horsligne", "Server unreachable"); boutonModele(null); if (enCours) activite(); }
   }
   releveEnVol = false;
   if (releverEncore) { releverEncore = false; relever(); return; }
@@ -239,6 +246,10 @@ function etatDe(live) {
   return "repos";
 }
 function dessinerPastille(m) {
+  if (opModele) {                                     // the button's POST: the engine has not published the state yet
+    poserPastille(opModele === "load" ? "chargement" : "attente", opModele === "load" ? "Loading…" : "Unloading…");
+    return;
+  }
   const live = m.live || {};
   const e = etatDe(live);
   const pct = (live.load || {}).percent;
@@ -255,6 +266,89 @@ function dessinerPastille(m) {
   if (live.queued > 0 && e !== "attente") t += ` · ${nf(live.queued)} waiting`;
   poserPastille(e, t);
 }
+
+// ------------------------------------------------------------------ Load / Unload (POST /load, /unload: the header button)
+// Metrics stay on the old state until the engine is READY, so the button paints its own POST at once and holds that
+// until a poll that started after the POST lands. confirm() blocks the poll, hence the yield and the second check.
+function pageOccupee(live) {                        // a reply of this page, or the server's own work
+  const etat = (live && live.state) || "";
+  return !!enCours || etat === "reading" || etat === "generating" || etat === "loading" || ((live && live.queued) || 0) > 0;
+}
+function boutonModele(live) {
+  const b = $("btn-modele");
+  const poser = (texte, titre, desactive) => {
+    if (b.textContent !== texte) b.textContent = texte;   // the per-second poll does not force a layout
+    b.title = titre;
+    b.disabled = desactive;
+  };
+  if (opModele === "load") return poser("Loading…", "The model is loading", true);
+  if (opModele === "unload") return poser("Unloading…", "The model is unloading", true);
+  const etat = (live && live.state) || "";
+  if (!etat) return poser("…", "Waiting for the server", true);
+  if (etat === "unloaded") return poser("Load", "Load the model now. A message also loads it.", false);
+  if (etat === "loading") return poser("Loading…", "The model is loading", true);
+  if (pageOccupee(live)) return poser("Unload", "Stop the reply, then unload", true);
+  return poser("Unload", "Unload the model and free the GPU", false);
+}
+function tenirModele(etat) {                        // after the POST: honest state until a newer poll arrives
+  if (!mesures) mesures = {live: {}};
+  mesures.live = Object.assign({}, mesures.live, {state: etat, queued: 0});
+  tenueModele = {etat, apres: releveNumero};
+}
+$("btn-modele").onclick = async () => {
+  if (opModele) return;
+  const live = (mesures && mesures.live) || {};
+  const etat = live.state || "";
+  if (!etat) return;
+  const chargement = etat === "unloaded";
+  const estOccupe = () => chargement ? !!enCours : pageOccupee(live);
+  const direOccupe = () => annonce("alerte", "Model is busy",
+    chargement ? "A reply is already loading the model." : "Stop the reply, then unload.");
+  if (estOccupe()) { direOccupe(); return; }
+  if (!chargement && !confirm("Unload the model and free the GPU? Load, or the next message, brings it back.")) return;
+  if (!chargement) {
+    opModele = "unload"; boutonModele(live); dessinerPastille(mesures);   // the dialog froze the poll: say Unloading… now
+    await new Promise((resolve) => setTimeout(resolve, 0));              // a sample may have arrived during the dialog
+    const now = (mesures && mesures.live) || {};
+    if (pageOccupee(now)) { opModele = null; boutonModele(now); dessinerPastille(mesures); direOccupe(); return; }
+  }
+  opModele = chargement ? "load" : "unload";
+  boutonModele(live); dessinerPastille(mesures);
+  if (chargement) annonce("info", "Loading the model", "This can take a few minutes.", 4000);
+  try {
+    const r = await fetch(chargement ? "load" : "unload", {method: "POST", headers: entetes(true), body: "{}"});
+    let corps = {};
+    try { corps = JSON.parse(await r.text()) || {}; } catch (e) { /* not JSON: the connection dropped */ }
+    const statut = corps.status || "";
+    const msg = r.status === 401 ? "This server requires an API key: add it under About."
+      : (corps.error && corps.error.message) || (r.status === 409 && statut === "busy" ? "Stop the reply, then unload." : "")
+      || `The server answered HTTP ${r.status}.`;
+    const echec = (titre) => annonce("erreur", titre, msg);
+    if (chargement) {
+      if (r.ok && statut === "loaded") {
+        tenirModele("idle");
+        annonce("succes", "Model loaded", "The GPU is in use.");
+      } else echec("Load failed");
+    } else if (statut === "unloaded" || statut === "not loaded") {
+      tenirModele("unloaded");
+      annonce(statut === "unloaded" ? "succes" : "info",
+              statut === "unloaded" ? "Model unloaded" : "Already unloaded",
+              "The GPU is free. Load, or the next message, brings it back.");
+    } else if (r.status === 409 || statut === "busy") {
+      annonce("alerte", "Model is busy", "Stop the reply, then unload.");
+      relever();                                       // the refusal knows why: read the live state again
+    } else if (statut === "unsupported") {
+      annonce("erreur", "Unload is not available", "");
+    } else echec("Unload failed");
+  } catch (e) {
+    annonce("erreur", chargement ? "Load failed" : "Unload failed", "The server did not answer.");
+  } finally {
+    opModele = null;
+    boutonModele(mesures && mesures.live);
+    if (mesures) dessinerPastille(mesures);
+    relever();
+  }
+};
 
 // ------------------------------------------------------------------ Monitor and Experts (web/lapilli-monitor.js)
 const nomProcesseur = (st) => {
@@ -311,6 +405,7 @@ document.addEventListener("click", (e) => {
 
 function dessinerMesures(m) {
   dessinerPastille(m);
+  boutonModele(m.live || {});
   // the Experts tab: only for a model whose server says where its experts are (a mixture of experts)
   const experts = Moniteur.aDesExperts(m);
   $("onglet-experts").hidden = !experts;
@@ -1005,6 +1100,7 @@ function occupe(oui) {
   $("btn-arreter").hidden = !oui;
   $("btn-envoyer").disabled = oui;
   $("saisie-aide").hidden = oui;
+  boutonModele(mesures && mesures.live);               // the header button locks as the reply starts, not a poll later
 }
 function ajusterSaisie() {
   const t = $("saisie");

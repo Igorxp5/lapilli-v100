@@ -157,6 +157,9 @@ select.entree { cursor: pointer; }
 .pastille[data-etat="ecriture"] .pastille__point { background: var(--accent-vif); box-shadow: 0 0 0 4px var(--accent-teinte); animation: pouls 1.4s ease-in-out infinite; }
 .pastille[data-etat="attente"] .pastille__point, .pastille[data-etat="chargement"] .pastille__point { background: var(--attente); }
 .pastille[data-etat="horsligne"] .pastille__point { background: var(--danger); }
+#btn-modele { flex: none; min-width: 7.75rem; }     /* the label swap does not move the row */
+@media (max-width: 860px) { #btn-modele { min-width: 0; } }
+@media (max-width: 560px) { #btn-modele { padding: 0 10px; } }
 @keyframes pouls { 50% { opacity: .45; } }
 
 /* ------------------------------------------------------------------ views */

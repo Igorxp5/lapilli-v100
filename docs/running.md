@@ -49,9 +49,16 @@ taken from the file); `[server] engine log: PATH` names it when the engine fails
 cache. Nothing is unpacked from the model file: the server reads the tokenizer from its sections, and the engine and `basalt-vision`
 read the vision projector inside it.
 
+## The chat page
+
+`/` serves the chat page; Basalt's dashboard stays at `/dashboard`. The header's **Load / Unload** button posts `/load` or `/unload`
+(JSON, same origin): it asks before unloading and is off while a reply is written or a request waits. Unloading frees the GPU; the
+button, or the next message, loads the model again. The status pill and the button follow the engine: `Model unloaded`, then
+`Loading…` until it is ready.
+
 ## The stats page
 
-The server's address serves a page, updated every second from `/metrics`, `/slots` and `/api/logs`: GPU load, power, VRAM and temperature,
+The dashboard at `/dashboard` is updated every second from `/metrics`, `/slots` and `/api/logs`: GPU load, power, VRAM and temperature,
 RAM and disk, decode and prefill rates with 60 s charts, slots, the newest requests, and the console lines.
 
 Three quiet figures sit in it, each from `/metrics`:
