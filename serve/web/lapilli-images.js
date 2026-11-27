@@ -21,9 +21,9 @@ const Imagier = (() => {
   const LIMITES = {side_min: 256, side_max: 2816, area_max: 2400 * 1792, multiple: 32, refs_max: 4, count_max: 4, steps_max: 100, cfg_max: 20};
   // the models until the server answers: GET /api/images gives their list, in its order (a new model on the server shows here
   // by itself)
-  const MODELES = {turbo: {label: "Qwen Image 2.1 Turbo", description: "Fast. Makes images, and edits them from reference images.",
+  const MODELES = {turbo: {label: "Qwen Image 2.1 Turbo", description: tr("Fast. Makes images, and edits them from reference images.", "Rapide. Crée des images, et les modifie à partir d'images de référence."),
                            available: true, steps: 8, cfg: 1, fixed: true, refs: "optional", edit: true},
-                   base: {label: "Qwen Image 2.1", description: "Slower and finer, with guidance and a negative prompt.",
+                   base: {label: "Qwen Image 2.1", description: tr("Slower and finer, with guidance and a negative prompt.", "Plus lent et plus fin, avec le guidage et ce qu'il faut éviter."),
                           available: true, steps: 40, cfg: 6, fixed: false, refs: "optional", edit: true}};
   const INCONNU = {description: "", available: false, steps: 20, cfg: 4, fixed: false, refs: "optional", edit: false};
   // steps and guidance are kept per model: each one has its own (Qwen Image 2.1: 40 and 6; Edit 2511: 40 and 4)
@@ -55,7 +55,7 @@ const Imagier = (() => {
   const installe = {vu: null, minuterie: null};
   // sizes as the rest of the page and Windows show them (lapilli.js's go(): binary GB); never a name of its own called go,
   // which hid lapilli.js's (the loading step's "7.1 of 20.9 GB" changed with it: the bench saw it)
-  const gb = (n) => `${go(n, n >= 100 * 1073741824 ? 0 : 1)} GB`;
+  const gb = (n) => tr(`${go(n, n >= 100 * 1073741824 ? 0 : 1)} GB`, `${go(n, n >= 100 * 1073741824 ? 0 : 1)}\u00a0Go`);
   // the install the server offers for a model not installed: something to download, or a refusal to tell; never "0 file"
   const planDe = (m) => (!m.available && m.install && (m.install.files > 0 || m.install.blocked) ? m.install : null);
   const iv = {index: -1, url: null, retour: null};
@@ -78,9 +78,9 @@ const Imagier = (() => {
   const extrait = (t, n = 80) => { const x = String(t || "").replace(/\s+/g, " ").trim(); if (x.length <= n) return x; const c = x.slice(0, n); const i = c.lastIndexOf(" "); return `${(i > n / 2 ? c.slice(0, i) : c).replace(/[,;:.\s]+$/, "")}…`; };
   function duree(s) {
     if (s == null || !Number.isFinite(s)) return "–";
-    if (s < 60) return `${nf(s, s < 10 ? 1 : 0)} s`;
+    if (s < 60) return tr(`${nf(s, s < 10 ? 1 : 0)} s`, `${nf(s, s < 10 ? 1 : 0)}\u00a0s`);
     const m = Math.floor(s / 60), r = Math.round(s - m * 60);
-    return r ? `${m} min ${r} s` : `${m} min`;
+    return r ? tr(`${m} min ${r} s`, `${m}\u00a0min ${r}\u00a0s`) : tr(`${m} min`, `${m}\u00a0min`);
   }
 
   // ------------------------------------------------------------------ the form
@@ -128,9 +128,9 @@ const Imagier = (() => {
   }
   function refusTaille(l, h) {
     const L = lim(), m = modele(reglages.modele);
-    if (!(l >= L.side_min && l <= L.side_max && h >= L.side_min && h <= L.side_max)) return `Each side from ${L.side_min} to ${L.side_max} pixels.`;
-    if (l * h > L.area_max) return `At most ${nf(L.area_max / 1e6, 1)} megapixels, ${taillePx(2400, 1792)} for example.`;
-    if (m.area_max && l * h > m.area_max) return `The ${m.label} model makes ${m.kind === "video" ? "videos" : "images"} of ${nf(m.area_max / 1e6, 1)} megapixels at most here.`;
+    if (!(l >= L.side_min && l <= L.side_max && h >= L.side_min && h <= L.side_max)) return tr(`Each side from ${L.side_min} to ${L.side_max} pixels.`, `Chaque côté doit faire de ${L.side_min} à ${L.side_max}\u00a0pixels.`);
+    if (l * h > L.area_max) return tr(`At most ${nf(L.area_max / 1e6, 1)} megapixels, ${taillePx(2400, 1792)} for example.`, `Au plus ${nf(L.area_max / 1e6, 1)}\u00a0mégapixels, par exemple ${taillePx(2400, 1792)}.`);
+    if (m.area_max && l * h > m.area_max) return tr(`The ${m.label} model makes ${m.kind === "video" ? "videos" : "images"} of ${nf(m.area_max / 1e6, 1)} megapixels at most here.`, `Ici, le modèle ${m.label} crée des ${m.kind === "video" ? "vidéos" : "images"} de ${nf(m.area_max / 1e6, 1)}\u00a0mégapixels au plus.`);
     return "";
   }
   // (measured) an edit model reads its references TOGETHER at up to "refs_area_max" pixels (the server publishes it:
@@ -159,12 +159,12 @@ const Imagier = (() => {
   function construireFormats() {
     $("im-format").innerHTML = FORMATS.map((f) => {
       const k = 22 / Math.max(f.l, f.h);
-      return `<button type="button" role="radio" class="im-format" data-v="${f.v}" title="${esc(`${f.v}: ${taillePx(...f.standard)} or ${taillePx(...f.grand)}`)}">` +
+      return `<button type="button" role="radio" class="im-format" data-v="${f.v}" title="${esc(tr(`${f.v}: ${taillePx(...f.standard)} or ${taillePx(...f.grand)}`, `${f.v}\u00a0: ${taillePx(...f.standard)} ou ${taillePx(...f.grand)}`))}">` +
         `<span class="im-format__forme" style="width:${(f.l * k).toFixed(1)}px;height:${(f.h * k).toFixed(1)}px"></span><span>${f.v}</span></button>`;
-    }).join("") + `<button type="button" role="radio" class="im-format" data-v="libre" title="Your own width and height">` +
-      `<span class="im-format__forme" style="width:20px;height:15px"></span><span>Custom</span></button>` +
-      `<button type="button" role="radio" class="im-format im-format--ref" data-v="reference" title="The proportions of the first reference image" hidden>` +
-      `<span class="im-format__forme"></span><span class="im-format__ref">Same shape as the reference</span></button>`;
+    }).join("") + `<button type="button" role="radio" class="im-format" data-v="libre" title="${tr("Your own width and height", "Largeur et hauteur de ton choix")}">` +
+      `<span class="im-format__forme" style="width:20px;height:15px"></span><span>${tr("Custom", "Libre")}</span></button>` +
+      `<button type="button" role="radio" class="im-format im-format--ref" data-v="reference" title="${tr("The proportions of the first reference image", "Les proportions de la première image de référence")}" hidden>` +
+      `<span class="im-format__forme"></span><span class="im-format__ref">${tr("Same shape as the reference", "Même forme que la référence")}</span></button>`;
   }
 
   // the model list, built again only when the server's list changes (a click, a key or a reading keep their button)
@@ -191,11 +191,11 @@ const Imagier = (() => {
       const plan = planDe(m);
       b.disabled = !m.available && !plan;
       b.classList.toggle("im-modele--absent", !m.available);
-      b.querySelector(".im-modele__pas").textContent = m.kind === "video" ? `video · ${nf(etapesDe(k))} steps` : `${nf(etapesDe(k))} steps`;
+      b.querySelector(".im-modele__pas").textContent = m.kind === "video" ? tr(`video · ${nf(etapesDe(k))} steps`, `vidéo · ${nf(etapesDe(k))}\u00a0étapes`) : tr(`${nf(etapesDe(k))} steps`, `${nf(etapesDe(k))}\u00a0étapes`);
       const aide = b.querySelector(".im-modele__aide");
       if (m.available) aide.textContent = m.description;
-      else if (plan) aide.innerHTML = morceaux(["Not installed yet", `${gb(plan.download)} to download`]);
-      else aide.textContent = "Its files are not on the server.";
+      else if (plan) aide.innerHTML = morceaux([tr("Not installed yet", "Pas encore installé"), tr(`${gb(plan.download)} to download`, `${gb(plan.download)} à télécharger`)]);
+      else aide.textContent = tr("Its files are not on the server.", "Ses fichiers ne sont pas sur le serveur.");
     }
     cocher($("im-modele"), reglages.modele);
     dessinerInstallation();
@@ -207,9 +207,9 @@ const Imagier = (() => {
       const r = refs[0], k = 22 / Math.max(r.l, r.h), forme = bRef.querySelector(".im-format__forme");
       forme.style.width = `${(r.l * k).toFixed(1)}px`; forme.style.height = `${(r.h * k).toFixed(1)}px`;
     }
-    bRef.title = estVideo() ? "The proportions of the start image" : "The proportions of the first reference image";
-    bRef.querySelector(".im-format__ref").textContent = estVideo() ? "Same shape as the start image" : "Same shape as the reference";
-    $("im-titre").textContent = estVideo() ? "Create a video" : "Create an image";
+    bRef.title = estVideo() ? tr("The proportions of the start image", "Les proportions de l'image de départ") : tr("The proportions of the first reference image", "Les proportions de la première image de référence");
+    bRef.querySelector(".im-format__ref").textContent = estVideo() ? tr("Same shape as the start image", "Même forme que l'image de départ") : tr("Same shape as the reference", "Même forme que la référence");
+    $("im-titre").textContent = estVideo() ? tr("Create a video", "Créer une vidéo") : tr("Create an image", "Créer une image");
     cocher($("im-format"), reglages.format);
     const libre = reglages.format === "libre";
     $("im-taille-champ").hidden = libre;
@@ -217,21 +217,21 @@ const Imagier = (() => {
     // "Large": off for a model that makes about 1 megapixel at most (an edit model on this GPU)
     const bGrand = $("im-taille").querySelector('[data-v="grand"]');
     bGrand.disabled = !grandPossible();
-    bGrand.title = bGrand.disabled ? `The ${modele(reglages.modele).label} model makes images of about 1 megapixel at most here` : "";
+    bGrand.title = bGrand.disabled ? tr(`The ${modele(reglages.modele).label} model makes images of about 1 megapixel at most here`, `Ici, le modèle ${modele(reglages.modele).label} crée des images d'environ 1\u00a0mégapixel au plus`) : "";
     cocher($("im-taille"), reglages.taille === "grand" && !grandPossible() ? "standard" : reglages.taille);
     const [l, h] = taille();
-    $("o-im-format").textContent = libre ? "your own size" : reglages.format === "reference" ? (estVideo() ? "like the start image" : "like the reference") : reglages.format;
+    $("o-im-format").textContent = libre ? tr("your own size", "taille de ton choix") : reglages.format === "reference" ? (estVideo() ? tr("like the start image", "comme l'image de départ") : tr("like the reference", "comme la référence")) : reglages.format;
     $("o-im-taille").textContent = taillePx(l, h);
     if (libre) {
       if (document.activeElement !== $("im-largeur")) $("im-largeur").value = reglages.largeur;
       if (document.activeElement !== $("im-hauteur")) $("im-hauteur").value = reglages.hauteur;
       const non = refusTaille(l, h);
-      $("im-libre-note").textContent = non || `${nf(l * h / 1e6, 1)} megapixels; each side is a multiple of ${L.multiple}.`;
+      $("im-libre-note").textContent = non || tr(`${nf(l * h / 1e6, 1)} megapixels; each side is a multiple of ${L.multiple}.`, `${nf(l * h / 1e6, 1)}\u00a0mégapixels\u202f; chaque côté est un multiple de ${L.multiple}.`);
       $("im-libre-note").classList.toggle("im-faux", !!non);
     }
     for (const b of $("im-nombre").children) b.disabled = +b.dataset.v > L.count_max;
     cocher($("im-nombre"), reglages.nombre);
-    $("o-im-nombre").textContent = reglages.nombre > 1 ? "one after the other" : "";
+    $("o-im-nombre").textContent = reglages.nombre > 1 ? tr("one after the other", "l'une après l'autre") : "";
     // a video: its duration (frames at the model's rate); one video at a time (no number of images)
     const video = estVideo(), mv = modele(reglages.modele);
     $("im-duree-champ").hidden = !video;
@@ -239,7 +239,7 @@ const Imagier = (() => {
     if (video) {
       if (!DUREES.includes(+reglages.duree)) reglages.duree = 2;
       cocher($("im-duree"), String(reglages.duree));
-      $("o-im-duree").textContent = `${nf(nbImages(mv))} frames at ${nf(mv.fps || 24)} fps`;
+      $("o-im-duree").textContent = tr(`${nf(nbImages(mv))} frames at ${nf(mv.fps || 24)} fps`, `${nf(nbImages(mv))}\u00a0images à ${nf(mv.fps || 24)}\u00a0i/s`);
     }
     const mc = modele(reglages.modele), fixe = !!mc.fixed;
     const et = $("im-etapes"), gu = $("im-guidage");
@@ -247,10 +247,10 @@ const Imagier = (() => {
     et.disabled = fixe; gu.disabled = fixe; $("im-negatif").disabled = fixe;
     et.value = String(etapes());
     gu.value = String(guidage());
-    $("o-im-etapes").textContent = fixe ? `${nf(etapes())}, set by the model` : nf(etapes());
-    $("o-im-guidage").textContent = fixe ? "set by the model" : nf(guidage(), 1);
+    $("o-im-etapes").textContent = fixe ? tr(`${nf(etapes())}, set by the model`, `${nf(etapes())}, fixées par le modèle`) : nf(etapes());
+    $("o-im-guidage").textContent = fixe ? tr("set by the model", "fixé par le modèle") : nf(guidage(), 1);
     $("im-turbo-note").hidden = !fixe;
-    $("im-turbo-note").textContent = `The ${mc.label} model sets its own steps and guidance, and does not use a negative prompt: these settings are for the other models.`;
+    $("im-turbo-note").textContent = tr(`The ${mc.label} model sets its own steps and guidance, and does not use a negative prompt: these settings are for the other models.`, `Le modèle ${mc.label} règle lui-même ses étapes et son guidage, et ne tient pas compte de ce qu'il faut éviter\u00a0: ces réglages servent aux autres modèles.`);
     if (document.activeElement !== $("im-graine")) $("im-graine").value = reglages.graine;
     if (document.activeElement !== $("im-negatif")) $("im-negatif").value = reglages.negatif;
     dessinerRefs();
@@ -265,7 +265,7 @@ const Imagier = (() => {
     refs.forEach((r, i) => {
       const c = document.createElement("div");
       c.className = "im-ref"; c.setAttribute("role", "listitem");
-      c.innerHTML = `<img alt=""><button type="button" class="btn btn--icone" title="Remove" aria-label="Remove ${esc(r.nom)}">${ic("croix")}</button>`;
+      c.innerHTML = `<img alt=""><button type="button" class="btn btn--icone" title="${tr("Remove", "Retirer")}" aria-label="${tr(`Remove ${esc(r.nom)}`, `Retirer ${esc(r.nom)}`)}">${ic("croix")}</button>`;
       c.querySelector("img").src = r.apercu;
       c.querySelector("img").alt = r.nom;
       c.title = `${r.nom} · ${taillePx(r.l, r.h)}`;
@@ -273,30 +273,30 @@ const Imagier = (() => {
       boite.appendChild(c);
     });
     const video = m.kind === "video", plafond = maxRefs(m);
-    $("lib-im-refs").firstChild.textContent = video ? "Start image " : "Reference images ";
+    $("lib-im-refs").firstChild.textContent = video ? tr("Start image ", "Image de départ ") : tr("Reference images ", "Images de référence ");
     if (refs.length < plafond) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "im-ref__ajouter"; b.id = "im-ajouter";
-      b.innerHTML = `${ic("plus", "ic ic--p")}<span>Add</span>`;
+      b.innerHTML = `${ic("plus", "ic ic--p")}<span>${tr("Add", "Ajouter")}</span>`;
       b.disabled = !m.edit;
-      b.title = video ? "Add the image the video starts from (or drop it here, or paste it in the prompt)"
-        : m.edit ? "Add a reference image (or drop it here, or paste it in the prompt)" : "The server has no vision projector: editing is off";
+      b.title = video ? tr("Add the image the video starts from (or drop it here, or paste it in the prompt)", "Ajoute l'image d'où part la vidéo (ou dépose-la ici, ou colle-la dans la description)")
+        : m.edit ? tr("Add a reference image (or drop it here, or paste it in the prompt)", "Ajoute une image de référence (ou dépose-la ici, ou colle-la dans la description)") : tr("The server has no vision projector: editing is off", "Le serveur n'a pas de projecteur de vision\u00a0: modification impossible");
       b.classList.toggle("im-ref__ajouter--requis", requis && !refs.length && m.edit);
       b.onclick = () => $("im-fichiers").click();
       boite.appendChild(b);
     }
-    $("o-im-refs").textContent = refs.length ? `${nf(refs.length)} of ${nf(plafond)}` : requis ? "required" : "optional";
+    $("o-im-refs").textContent = refs.length ? tr(`${nf(refs.length)} of ${nf(plafond)}`, `${nf(refs.length)} sur ${nf(plafond)}`) : requis ? tr("required", "obligatoire") : tr("optional", "facultatif");
     const reduite = echelleRefs(m) < 1;
     $("im-refs-note").textContent = video
-      ? (refs.length > plafond ? "A video starts from one image: remove the others."
-        : refs.length ? "The video starts from this image: say in the prompt what happens next."
-        : "To bring an image to life, add it here: the video starts from it.")
+      ? (refs.length > plafond ? tr("A video starts from one image: remove the others.", "Une vidéo part d'une seule image\u00a0: retire les autres.")
+        : refs.length ? tr("The video starts from this image: say in the prompt what happens next.", "La vidéo part de cette image\u00a0: dis dans la description ce qui se passe ensuite.")
+        : tr("To bring an image to life, add it here: the video starts from it.", "Pour animer une image, ajoute-la ici\u00a0: la vidéo part de cette image."))
       : !m.edit
-      ? "Editing needs the vision projector (mmproj) in the server's text_encoders folder."
-      : reduite ? `Say in the prompt what to change. This model reads its references together at up to ${nf(m.refs_area_max / 1e6, 2)} megapixels here: they are made smaller when sent.`
-      : refs.length ? "Say in the prompt what to change, or how to combine them."
-      : requis ? "This model edits an image you give it: add it here, then say in the prompt what to change."
-      : "To change an image or combine several, add them here and say what to do in the prompt.";
+      ? tr("Editing needs the vision projector (mmproj) in the server's text_encoders folder.", "Pour modifier une image, il faut le projecteur de vision (mmproj) dans le dossier text_encoders du serveur.")
+      : reduite ? tr(`Say in the prompt what to change. This model reads its references together at up to ${nf(m.refs_area_max / 1e6, 2)} megapixels here: they are made smaller when sent.`, `Dis dans la description ce qu'il faut changer. Ici, ce modèle lit ses références ensemble, jusqu'à ${nf(m.refs_area_max / 1e6, 2)}\u00a0mégapixels\u00a0: elles sont réduites à l'envoi.`)
+      : refs.length ? tr("Say in the prompt what to change, or how to combine them.", "Dis dans la description ce qu'il faut changer, ou comment les combiner.")
+      : requis ? tr("This model edits an image you give it: add it here, then say in the prompt what to change.", "Ce modèle modifie une image que tu lui donnes\u00a0: ajoute-la ici, puis dis dans la description ce qu'il faut changer.")
+      : tr("To change an image or combine several, add them here and say what to do in the prompt.", "Pour changer une image ou en combiner plusieurs, ajoute-les ici et dis quoi faire dans la description.");
   }
 
   function dessinerPied() {
@@ -310,10 +310,10 @@ const Imagier = (() => {
     const non = !m.available || !!refusTaille(l, h) || (refs.length > 0 && !m.edit) || manque || trop;
     $("im-generer").disabled = non || enVoi;
     const autre = resume && resume.job && (!travail || resume.job.id !== travail.id) ? resume.job : null;
-    $("im-pied-note").innerHTML = occupe ? "" : manque ? esc("Add the image to edit first.")
-      : trop ? esc("A video starts from one image: remove the others.") : autre
-      ? esc(`The GPUs are making another ${motDe(autre)}${autre.source === "openai" ? " (API)" : ""}: yours will follow.`)
-      : estTactile() ? "" : `<span class="im-raccourci">Ctrl+Enter: generate</span>`;
+    $("im-pied-note").innerHTML = occupe ? "" : manque ? esc(tr("Add the image to edit first.", "Ajoute d'abord l'image à modifier."))
+      : trop ? esc(tr("A video starts from one image: remove the others.", "Une vidéo part d'une seule image\u00a0: retire les autres.")) : autre
+      ? esc(tr(`The GPUs are making another ${motDe(autre)}${autre.source === "openai" ? " (API)" : ""}: yours will follow.`, `Les cartes génèrent une autre ${motDe(autre) === "video" ? "vidéo" : "image"}${autre.source === "openai" ? " (API)" : ""}\u00a0: la tienne suivra.`))
+      : estTactile() ? "" : `<span class="im-raccourci">${tr("Ctrl+Enter: generate", "Ctrl+Entrée\u00a0: générer")}</span>`;
   }
 
   // ------------------------------------------------------------------ reference images
@@ -335,7 +335,7 @@ const Imagier = (() => {
       g.imageSmoothingQuality = "high";
       g.drawImage(bmp, 0, 0, l, h);
       envoi = await new Promise((ok) => c.toBlob(ok, blob.type === "image/jpeg" ? "image/jpeg" : "image/png", 0.92));
-      if (!envoi) throw new Error("the image could not be redrawn");
+      if (!envoi) throw new Error(tr("the image could not be redrawn", "l'image n'a pas pu être redessinée"));
     }
     if (bmp.close) bmp.close();
     return {url: await enDataUrl(envoi), nom: nom || "image", l, h, blob: envoi, apercu: URL.createObjectURL(envoi)};
@@ -361,21 +361,21 @@ const Imagier = (() => {
   }
   async function ajouterRefs(fichiers, quoi = "") {
     const L = lim();
-    if (!modele(reglages.modele).edit) { annonce("alerte", "Editing is off", "The server has no vision projector (mmproj).", 6000); return false; }
+    if (!modele(reglages.modele).edit) { annonce("alerte", tr("Editing is off", "Modification impossible"), tr("The server has no vision projector (mmproj).", "Le serveur n'a pas de projecteur de vision (mmproj)."), 6000); return false; }
     let ajoutees = 0;
     const plafond = maxRefs();
     for (const f of fichiers) {
       if (refs.length >= plafond) {
-        if (plafond < L.refs_max) annonce("alerte", "One start image at most", "A video starts from one image: remove it to add another.", 5000);
-        else annonce("alerte", `${nf(L.refs_max)} reference images at most`, "Remove one to add another.", 5000);
+        if (plafond < L.refs_max) annonce("alerte", tr("One start image at most", "Une seule image de départ"), tr("A video starts from one image: remove it to add another.", "Une vidéo part d'une seule image\u00a0: retire-la pour en ajouter une autre."), 5000);
+        else annonce("alerte", tr(`${nf(L.refs_max)} reference images at most`, `${nf(L.refs_max)}\u00a0images de référence au plus`), tr("Remove one to add another.", "Retires-en une pour en ajouter une autre."), 5000);
         break;
       }
-      if (!/^image\//.test(f.type || "")) { annonce("alerte", "Not an image", `${f.name || "This file"}: PNG, JPEG or WebP.`, 6000); continue; }
+      if (!/^image\//.test(f.type || "")) { annonce("alerte", tr("Not an image", "Ce n'est pas une image"), tr(`${f.name || "This file"}: PNG, JPEG or WebP.`, `${f.name || "Ce fichier"}\u00a0: PNG, JPEG ou WebP.`), 6000); continue; }
       try {
         refs.push(await preparerRef(f, f.name || quoi));
         ajoutees++;
       } catch (e) {
-        annonce("erreur", "This image could not be read", `${f.name || quoi || "image"}: ${e.message || e}`, 8000);
+        annonce("erreur", tr("This image could not be read", "Impossible de lire cette image"), tr(`${f.name || quoi || "image"}: ${e.message || e}`, `${f.name || quoi || "image"}\u00a0: ${e.message || e}`), 8000);
       }
     }
     dessinerForm();                                   // the "Same shape as the reference" tile follows the first one
@@ -390,17 +390,17 @@ const Imagier = (() => {
     if (!prompt) {
       $("im-prompt").focus();
       const q = estVideo() ? "video" : "image";
-      annonce("alerte", `Describe the ${q} first`, `The prompt says what the ${q} shows.`, 4000);
+      annonce("alerte", tr(`Describe the ${q} first`, `Décris d'abord ${q === "video" ? "la vidéo" : "l'image"}`), tr(`The prompt says what the ${q} shows.`, `La description dit ce que montre ${q === "video" ? "la vidéo" : "l'image"}.`), 4000);
       return;
     }
     const m = modele(reglages.modele);
     const [l, h] = taille();
     const video = m.kind === "video";
-    const non = !m.available ? (planDe(m) ? `${m.label} is not installed yet: install it above.` : `${m.label}: its files are not on the server.`)
+    const non = !m.available ? (planDe(m) ? tr(`${m.label} is not installed yet: install it above.`, `${m.label} n'est pas encore installé\u00a0: installe-le plus haut.`) : tr(`${m.label}: its files are not on the server.`, `${m.label}\u00a0: ses fichiers ne sont pas sur le serveur.`))
       : m.refs === "required" && !refs.length
-      ? `The ${m.label} model edits images: add the image to edit.` : refs.length > maxRefs(m)
-      ? "A video starts from one image: remove the others." : refusTaille(l, h);
-    if (non) { annonce("alerte", video ? "This video cannot be made" : "This image cannot be made", non, 6000); return; }
+      ? tr(`The ${m.label} model edits images: add the image to edit.`, `Le modèle ${m.label} modifie des images\u00a0: ajoute l'image à modifier.`) : refs.length > maxRefs(m)
+      ? tr("A video starts from one image: remove the others.", "Une vidéo part d'une seule image\u00a0: retire les autres.") : refusTaille(l, h);
+    if (non) { annonce("alerte", video ? tr("This video cannot be made", "Impossible de créer cette vidéo") : tr("This image cannot be made", "Impossible de créer cette image"), non, 6000); return; }
     // the seed comes from this page, so that "Use settings" makes the same image again
     const fixe = /^\d+$/.test(String(reglages.graine).trim()) ? +reglages.graine : null;
     const graine = fixe != null ? fixe : Math.floor(Math.random() * 2147483647);
@@ -414,12 +414,12 @@ const Imagier = (() => {
       if (refs.length) req.refs = await refsPour(m);
       const r = await fetch("api/images/jobs", {method: "POST", headers: entetes(true), body: JSON.stringify(req), signal: delai(60000)});
       if (!r.ok) throw await refus(r);
-      const v = await avecDelai(r.json(), 30000, "the server");
+      const v = await avecDelai(r.json(), 30000, tr("the server", "le serveur"));
       travail = {id: v.id, vue: v, decalage: (v.now || Date.now() / 1000) - Date.now() / 1000, vu: false};
       memoire.ecrire("images.travail", {id: v.id});
       if (matchMedia("(max-width: 900px)").matches) $("im-scene").scrollIntoView({block: "start", behavior: "smooth"});
     } catch (e) {
-      annonce("erreur", video ? "The video could not be started" : "The image could not be started", e.message || String(e), 8000);
+      annonce("erreur", video ? tr("The video could not be started", "Impossible de lancer la création de la vidéo") : tr("The image could not be started", "Impossible de lancer la création de l'image"), e.message || String(e), 8000);
     }
     enVoi = false;
     dessinerPied(); dessinerScene();
@@ -431,7 +431,7 @@ const Imagier = (() => {
   // abandoned and read again, a step of the end (the image, its thumbnail, the gallery) that hangs is passed by
   const delai = (ms) => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(ms) : undefined);
   const avecDelai = (promesse, ms, quoi) => new Promise((ok, ko) => {
-    const h = setTimeout(() => ko(new Error(`${quoi}: no answer in ${Math.round(ms / 1000)} s`)), ms);
+    const h = setTimeout(() => ko(new Error(tr(`${quoi}: no answer in ${Math.round(ms / 1000)} s`, `${quoi}\u00a0: pas de réponse en ${Math.round(ms / 1000)}\u00a0s`))), ms);
     promesse.then((v) => { clearTimeout(h); ok(v); }, (e) => { clearTimeout(h); ko(e); });
   });
   // (21:10, seen twice by the real window, traced) the body of the image's answer (3.5 MB) stopped on its way for 100 s,
@@ -451,7 +451,7 @@ const Imagier = (() => {
       const x = new XMLHttpRequest();
       let h = null, fini = false;
       const clore = () => { fini = true; clearTimeout(h); clearTimeout(fin); };
-      const lacher = () => { if (fini) return; clore(); x.abort(); ko(new Error(`${quoi}: the transfer stopped or crawled`)); };
+      const lacher = () => { if (fini) return; clore(); x.abort(); ko(new Error(tr(`${quoi}: the transfer stopped or crawled`, `${quoi}\u00a0: le transfert s'est arrêté ou était trop lent`))); };
       const fin = Number.isFinite(total) ? setTimeout(lacher, total) : null;
       const reveil = () => { clearTimeout(h); h = setTimeout(lacher, calme); };
       x.open("GET", url);
@@ -465,7 +465,7 @@ const Imagier = (() => {
         if (x.status >= 200 && x.status < 300) ok(new Uint8Array(x.response));
         else refus(new Response(x.response, {status: x.status})).then(ko, ko);   // the server's refusal, its message
       };
-      x.onerror = () => { if (!fini) { clore(); ko(new Error(`${quoi}: the transfer failed`)); } };
+      x.onerror = () => { if (!fini) { clore(); ko(new Error(tr(`${quoi}: the transfer failed`, `${quoi}\u00a0: le transfert a échoué`))); } };
       reveil();
       x.send();
     });
@@ -485,7 +485,7 @@ const Imagier = (() => {
         if (travail === t) {
           memoire.ecrire("images.travail", null);
           travail = null;
-          annonce("alerte", `The ${motDe(t.vue)} was lost`, "The server restarted before it was finished.", 8000);
+          annonce("alerte", tr(`The ${motDe(t.vue)} was lost`, `${motDe(t.vue) === "video" ? "La vidéo" : "L'image"} est perdue`), tr("The server restarted before it was finished.", "Le serveur a redémarré avant la fin."), 8000);
           dessinerPied(); dessinerScene();
         }
         return;
@@ -503,7 +503,7 @@ const Imagier = (() => {
       t.echecs = (t.echecs || 0) + 1;
     }
     if (fini) {
-      try { await terminer(t, fini); } catch (e) { annonce("erreur", `The ${motDe(fini)} could not be kept`, e.message || String(e), 8000); }
+      try { await terminer(t, fini); } catch (e) { annonce("erreur", tr(`The ${motDe(fini)} could not be kept`, `Impossible de garder ${motDe(fini) === "video" ? "la vidéo" : "l'image"}`), e.message || String(e), 8000); }
     }
     enVol = false;
     if (travail !== t) return;
@@ -517,7 +517,7 @@ const Imagier = (() => {
     $("im-arreter").disabled = true;
     fetch(`api/images/jobs/${encodeURIComponent(id)}/cancel`, {method: "POST", headers: entetes(true), body: "{}"})
       .then(async (r) => { if (!r.ok) throw await refus(r); })
-      .catch((e) => annonce("erreur", `The ${motDe(travail && travail.vue)} could not be stopped`, e.message || String(e), 6000))
+      .catch((e) => annonce("erreur", tr(`The ${motDe(travail && travail.vue)} could not be stopped`, `Impossible d'arrêter la création ${motDe(travail && travail.vue) === "video" ? "de la vidéo" : "de l'image"}`), e.message || String(e), 6000))
       .finally(() => { $("im-arreter").disabled = false; suivre(); });
   }
 
@@ -545,7 +545,7 @@ const Imagier = (() => {
   async function lireFichier(t, quoi, type, total, progres = null) {
     for (let essai = 1; ; essai++) {
       try {
-        return new Blob([await lireOctets(`api/images/jobs/${encodeURIComponent(t.id)}/${quoi}`, `the ${quoi}`, 15000,
+        return new Blob([await lireOctets(`api/images/jobs/${encodeURIComponent(t.id)}/${quoi}`, tr(`the ${quoi}`, quoi === "poster" ? "l'affiche de la vidéo" : "la vidéo"), 15000,
                                           essai >= 4 ? Infinity : total, progres)], {type});
       } catch (e) {
         if (essai >= 4 || (e && e.statut)) throw e;     // a refusal of the server (404…) is not read again
@@ -560,7 +560,7 @@ const Imagier = (() => {
     const el = $("im-scene"), q = (r) => el.querySelector(`[data-r="${r}"]`);
     if (!q("etape") || !q("plein")) return;
     const mo = (o) => nf(o / 1048576, o < 10 * 1048576 ? 1 : 0);
-    q("etape").textContent = total ? `Receiving the ${quoi} · ${mo(recu)} of ${mo(total)}\u00a0MB` : `Receiving the ${quoi}`;
+    q("etape").textContent = total ? tr(`Receiving the ${quoi} · ${mo(recu)} of ${mo(total)}\u00a0MB`, `Réception ${quoi === "video" ? "de la vidéo" : "de l'image"} · ${mo(recu)} sur ${mo(total)}\u00a0Mo`) : tr(`Receiving the ${quoi}`, `Réception ${quoi === "video" ? "de la vidéo" : "de l'image"}`);
     q("reste").textContent = "";
     q("barre").removeAttribute("data-attente");
     q("plein").style.width = `${((total ? Math.min(1, recu / total) : 1) * 100).toFixed(1)}%`;
@@ -589,7 +589,7 @@ const Imagier = (() => {
       dessinerGalerie();
       dessinerScene();
       relever();
-      if (vue !== "images") annonce("succes", "Your video is ready", "", 8000, {libelle: "Show", faire: () => montrerVue("images")});
+      if (vue !== "images") annonce("succes", tr("Your video is ready", "Ta vidéo est prête"), "", 8000, {libelle: tr("Show", "Voir"), faire: () => montrerVue("images")});
       await ecriture;
       return;
     }
@@ -597,7 +597,7 @@ const Imagier = (() => {
       let plein = null;
       for (let essai = 1; !plein; essai++) {
         try {
-          plein = await lireJson(`api/images/jobs/${encodeURIComponent(t.id)}`, "the image", 15000, essai >= 4 ? Infinity : 30000,
+          plein = await lireJson(`api/images/jobs/${encodeURIComponent(t.id)}`, tr("the image", "l'image"), 15000, essai >= 4 ? Infinity : 30000,
                                  (recu, n) => montrerReception(t, "image", recu, n));
         } catch (e) {
           if (essai >= 4 || (e && e.statut)) throw e;    // a refusal of the server (404…) is not read again
@@ -622,14 +622,14 @@ const Imagier = (() => {
       dessinerScene();
       relever();                                      // the pill: "Image model loaded" now, not at the next reading
       if (vue !== "images") {
-        annonce("succes", fiches.length > 1 ? "Your images are ready" : "Your image is ready", "", 8000,
-                {libelle: "Show", faire: () => montrerVue("images")});
+        annonce("succes", fiches.length > 1 ? tr("Your images are ready", "Tes images sont prêtes") : tr("Your image is ready", "Ton image est prête"), "", 8000,
+                {libelle: tr("Show", "Voir"), faire: () => montrerVue("images")});
       }
       await ecriture;
     } else if (vue !== "images") {
       const quoi = video ? "video" : "image";
-      annonce(v.state === "failed" ? "erreur" : "info", v.state === "failed" ? `The ${quoi} could not be made` : `The ${quoi} was stopped`,
-              v.state === "failed" ? v.error || "" : "", 8000, {libelle: "Show", faire: () => montrerVue("images")});
+      annonce(v.state === "failed" ? "erreur" : "info", v.state === "failed" ? tr(`The ${quoi} could not be made`, `${quoi === "video" ? "La vidéo" : "L'image"} n'a pas pu être créée`) : tr(`The ${quoi} was stopped`, `La création ${quoi === "video" ? "de la vidéo" : "de l'image"} a été arrêtée`),
+              v.state === "failed" ? v.error || "" : "", 8000, {libelle: tr("Show", "Voir"), faire: () => montrerVue("images")});
     }
   }
 
@@ -653,13 +653,13 @@ const Imagier = (() => {
     });
   }
   const requete = (mode, faire) => new Promise((ok, ko) => {
-    const tr = base.transaction("images", mode);
+    const tx = base.transaction("images", mode);      // (EN/FR) "tx": "tr" is the page's translation (lapilli-langue.js)
     let res;
-    const q = faire(tr.objectStore("images"));
+    const q = faire(tx.objectStore("images"));
     if (q) q.onsuccess = () => { res = q.result; };
-    tr.oncomplete = () => ok(res);
-    tr.onerror = () => ko(tr.error);
-    tr.onabort = () => ko(tr.error || new Error("aborted"));
+    tx.oncomplete = () => ok(res);
+    tx.onerror = () => ko(tx.error);
+    tx.onabort = () => ko(tx.error || new Error("aborted"));
   });
   const ordre = (a, b) => b.cree - a.cree || (a.travail < b.travail ? 1 : a.travail > b.travail ? -1 : 0) || a.index - b.index;
   async function chargerGalerie() {
@@ -677,9 +677,9 @@ const Imagier = (() => {
     try {
       await avecDelai(requete("readwrite", (s) => { for (const f of fiches) s.put(f); }), 20000, "the browser's storage");
     } catch (e) {
-      annonce("alerte", "Not kept in this browser", e && e.name === "QuotaExceededError"
-        ? `The browser's storage is full: delete some ${galerie.some((g) => g.video) ? "images or videos" : "images"} from the gallery.`
-        : `The gallery could not be written (${e && e.name || e}).`, 10000);
+      annonce("alerte", tr("Not kept in this browser", fiches.length > 1 ? "Pas gardées dans ce navigateur" : "Pas gardée dans ce navigateur"), e && e.name === "QuotaExceededError"
+        ? tr(`The browser's storage is full: delete some ${galerie.some((g) => g.video) ? "images or videos" : "images"} from the gallery.`, `Le stockage du navigateur est plein\u00a0: supprime des ${galerie.some((g) => g.video) ? "images ou des vidéos" : "images"} de la galerie.`)
+        : tr(`The gallery could not be written (${e && e.name || e}).`, `Impossible d'enregistrer la galerie (${e && e.name || e}).`), 10000);
     }
   }
   async function supprimer(id) {
@@ -690,7 +690,7 @@ const Imagier = (() => {
     const url = vignettes.get(id);
     if (url) { URL.revokeObjectURL(url); vignettes.delete(id); }
     dessinerGalerie(); dessinerScene();
-    annonce("info", f.video ? "Video deleted" : "Image deleted", extrait(f.prompt), 7000, {libelle: "Undo", faire: async () => {
+    annonce("info", f.video ? tr("Video deleted", "Vidéo supprimée") : tr("Image deleted", "Image supprimée"), extrait(f.prompt), 7000, {libelle: tr("Undo", "Annuler"), faire: async () => {
       await garderImages([f]);
       dessinerGalerie(); dessinerScene();
     }});
@@ -706,11 +706,11 @@ const Imagier = (() => {
     const boite = $("im-galerie");
     const n = galerie.length;
     const nv = galerie.filter((g) => g.video).length, ni = n - nv;
-    $("im-galerie-note").innerHTML = morceaux([ni ? `${nf(ni)} ${ni > 1 ? "images" : "image"}` : "", nv ? `${nf(nv)} ${nv > 1 ? "videos" : "video"}` : "",
-      stockage === "absent" ? "not kept: this browser blocks storage for this page" : "kept in this browser"]);
+    $("im-galerie-note").innerHTML = morceaux([ni ? tr(`${nf(ni)} ${ni > 1 ? "images" : "image"}`, `${nf(ni)}\u00a0${ni > 1 ? "images" : "image"}`) : "", nv ? tr(`${nf(nv)} ${nv > 1 ? "videos" : "video"}`, `${nf(nv)}\u00a0${nv > 1 ? "vidéos" : "vidéo"}`) : "",
+      stockage === "absent" ? tr("not kept: this browser blocks storage for this page", `${n === 1 ? "pas gardée" : "pas gardées"}\u00a0: ce navigateur bloque le stockage pour cette page`) : tr("kept in this browser", n === 1 ? "gardée dans ce navigateur" : "gardées dans ce navigateur")]);
     if (!n) {
       const videos = Object.values((etat && etat.models) || {}).some((m) => m.kind === "video" && m.available);
-      boite.innerHTML = `<p class="im-galerie__vide doux">The ${videos ? "images and videos" : "images"} you make are kept here, in this browser.</p>`;
+      boite.innerHTML = `<p class="im-galerie__vide doux">${tr(`The ${videos ? "images and videos" : "images"} you make are kept here, in this browser.`, `Les ${videos ? "images et les vidéos" : "images"} que tu crées sont gardées ici, dans ce navigateur.`)}</p>`;
       $("im-plus").hidden = true;
       return;
     }
@@ -720,7 +720,7 @@ const Imagier = (() => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "im-vignette"; b.dataset.id = f.id;
       b.title = f.prompt;
-      b.setAttribute("aria-label", `${f.video ? "Open the video" : "Open"}: ${f.prompt.slice(0, 120)}`);
+      b.setAttribute("aria-label", tr(`${f.video ? "Open the video" : "Open"}: ${f.prompt.slice(0, 120)}`, `${f.video ? "Ouvrir la vidéo" : "Ouvrir"}\u00a0: ${f.prompt.slice(0, 120)}`));
       const img = document.createElement("img");
       img.alt = ""; img.loading = "lazy"; img.decoding = "async";
       const src = vignette(f);
@@ -731,50 +731,50 @@ const Imagier = (() => {
         const badge = document.createElement("span");
         badge.className = "im-vignette__badge";
         badge.innerHTML = `${ic("jouer", "ic ic--p")}<span>${esc(nf(secondes(f), secondes(f) % 1 ? 1 : 0))}\u00a0s</span>${f.son ? ic("son", "ic ic--p") : ""}`;
-        if (f.son) badge.title = "With sound";
+        if (f.son) badge.title = tr("With sound", "Avec le son");
         b.appendChild(badge);
       }
       b.onclick = () => ouvrir(galerie.indexOf(f));
       boite.appendChild(b);
     }
     $("im-plus").hidden = n <= montres;
-    $("im-plus").textContent = `Show more (${nf(n - montres)})`;
+    $("im-plus").textContent = tr(`Show more (${nf(n - montres)})`, `Voir plus (${nf(n - montres)})`);
   }
 
   // ------------------------------------------------------------------ the scene: the image being made, or the last one
   function etapeDe(v, autre) {
     const p = v.progress || {}, n = (v.params || {}).count || 1;
     switch (v.state) {
-      case "queued": return autre ? `After the ${motDe(resume && resume.job)} being made` : "Queued";
+      case "queued": return autre ? tr(`After the ${motDe(resume && resume.job)} being made`, `Après ${motDe(resume && resume.job) === "video" ? "la vidéo" : "l'image"} en cours`) : tr("Queued", "En file d'attente");
       case "waiting": {                               // its turn on the GPUs: why it waits, as /metrics tells it
         const l = typeof mesures !== "undefined" && mesures && mesures.live ? mesures.live.state : "";
-        return ["reading", "generating"].includes(l) ? "Waiting for the GPUs: a response is being written"
-          : l === "loading" ? "Waiting for the GPUs: a model is loading" : "Waiting for the GPUs";
+        return ["reading", "generating"].includes(l) ? tr("Waiting for the GPUs: a response is being written", "En attente des cartes\u00a0: une réponse est en cours d'écriture")
+          : l === "loading" ? tr("Waiting for the GPUs: a model is loading", "En attente des cartes\u00a0: un modèle se charge") : tr("Waiting for the GPUs", "En attente des cartes");
       }
-      case "switching": return "Unloading the chat model";
-      case "starting": return `Starting the ${motDe(v)} model`;
+      case "switching": return tr("Unloading the chat model", "Déchargement du modèle de discussion");
+      case "starting": return tr(`Starting the ${motDe(v)} model`, `Démarrage du modèle ${motDe(v) === "video" ? "vidéo" : "d'image"}`);
       case "generating": break;
       default: return "";
     }
-    const lot = n > 1 && p.pass >= 1 ? `Image ${nf(Math.min(p.pass, n))} of ${nf(n)} · ` : "";
-    if (charge(p)) return `${lot}Loading the model · ${go(p.read_bytes)} of ${go(p.files_bytes)}\u00a0GB`;
+    const lot = n > 1 && p.pass >= 1 ? tr(`Image ${nf(Math.min(p.pass, n))} of ${nf(n)} · `, `Image ${nf(Math.min(p.pass, n))} sur ${nf(n)} · `) : "";
+    if (charge(p)) return tr(`${lot}Loading the model · ${go(p.read_bytes)} of ${go(p.files_bytes)}\u00a0GB`, `${lot}Chargement du modèle · ${go(p.read_bytes)} sur ${go(p.files_bytes)}\u00a0Go`);
     if (modele((v.params || {}).model).kind === "video") {
       switch (p.stage) {
-        case "vae_encode": return "Reading the start image";
-        case "sampling": return p.total ? `Step ${nf(p.completed || 0)} of ${nf(p.total)}` : "Drawing";
-        case "vae_decode": return "Decoding the frames";
-        case "audio_decode": return "Decoding the sound";
-        case "encoding": return "Saving the video";
-        default: return "Preparing";
+        case "vae_encode": return tr("Reading the start image", "Lecture de l'image de départ");
+        case "sampling": return p.total ? tr(`Step ${nf(p.completed || 0)} of ${nf(p.total)}`, `Étape ${nf(p.completed || 0)} sur ${nf(p.total)}`) : tr("Drawing", "Dessin en cours");
+        case "vae_decode": return tr("Decoding the frames", "Décodage des images");
+        case "audio_decode": return tr("Decoding the sound", "Décodage du son");
+        case "encoding": return tr("Saving the video", "Enregistrement de la vidéo");
+        default: return tr("Preparing", "Préparation");
       }
     }
     switch (p.stage) {
-      case "vae_encode": return "Reading the reference images";
-      case "preparing": case "conditioning": return `${lot}Preparing`;
-      case "sampling": return p.total ? `${lot}Step ${nf(p.completed || 0)} of ${nf(p.total)}` : `${lot}Drawing`;
-      case "vae_decode": return `${lot}Decoding`;
-      case "encoding": return "Saving";
-      default: return `${lot}Preparing`;               // the half second before the image server gives its first stage
+      case "vae_encode": return tr("Reading the reference images", "Lecture des images de référence");
+      case "preparing": case "conditioning": return tr(`${lot}Preparing`, `${lot}Préparation`);
+      case "sampling": return p.total ? tr(`${lot}Step ${nf(p.completed || 0)} of ${nf(p.total)}`, `${lot}Étape ${nf(p.completed || 0)} sur ${nf(p.total)}`) : tr(`${lot}Drawing`, `${lot}Dessin en cours`);
+      case "vae_decode": return tr(`${lot}Decoding`, `${lot}Décodage`);
+      case "encoding": return tr("Saving", "Enregistrement");
+      default: return tr(`${lot}Preparing`, `${lot}Préparation`);               // the half second before the image server gives its first stage
     }
   }
   // (soir) after a change of model, sd-server reads the other model's files under "preparing" (3 min 15 s for the
@@ -806,7 +806,7 @@ const Imagier = (() => {
     const dans = Math.min(parEtape, Math.max(0, (p.stage_elapsed_ms - r.e) / 1000));   // the current step, already spent
     return {parEtape, reste: Math.max(0, (p.total - r.k) * parEtape - dans)};
   }
-  const tempsRond = (s) => { const r = Math.max(1, Math.round(s)); return r < 60 ? `${nf(r)} s` : duree(r); };
+  const tempsRond = (s) => { const r = Math.max(1, Math.round(s)); return r < 60 ? tr(`${nf(r)} s`, `${nf(r)}\u00a0s`) : duree(r); };
   function partVideo(v) {
     const p = v.progress || {}, dec = decodageDe(v), t = travail && travail.id === v.id ? travail : null;
     const ry = p.stage === "sampling" ? rythme(v) : null;
@@ -832,12 +832,12 @@ const Imagier = (() => {
     const p = v.progress || {}, dec = decodageDe(v);
     if (p.stage === "sampling") {
       const r = rythme(v);
-      return r ? `about ${tempsRond(r.reste + dec + 2)} left` : "";
+      return r ? tr(`about ${tempsRond(r.reste + dec + 2)} left`, `il reste environ ${tempsRond(r.reste + dec + 2)}`) : "";
     }
     const [decV, decA] = decodagesDe(v), el = (p.stage_elapsed_ms || 0) / 1000;
     if ((p.stage === "vae_decode" && dec) || (p.stage === "audio_decode" && decA)) {
       const s = p.stage === "vae_decode" ? decV - el + decA : decA - el;
-      return s >= 5 ? `about ${tempsRond(s)} left` : "almost done";
+      return s >= 5 ? tr(`about ${tempsRond(s)} left`, `il reste environ ${tempsRond(s)}`) : tr("almost done", "presque fini");
     }
     return "";
   }
@@ -858,7 +858,7 @@ const Imagier = (() => {
     const r = rythme(v);
     if (!r) return "";
     const passes = Math.max(0, n - (p.pass || 1));
-    return `about ${tempsRond(r.reste + r.parEtape * passes * p.total + 1.5 * (passes + 1))} left`;
+    return tr(`about ${tempsRond(r.reste + r.parEtape * passes * p.total + 1.5 * (passes + 1))} left`, `il reste environ ${tempsRond(r.reste + r.parEtape * passes * p.total + 1.5 * (passes + 1))}`);
   }
 
   function dessinerScene() {
@@ -881,8 +881,8 @@ const Imagier = (() => {
       lacher();
       scene.mode = "vide"; scene.cle = video ? "video" : "image";
       el.innerHTML = `<div class="im-cadre im-cadre--vide"><div class="im-vide">${ic(video ? "video" : "image", "ic im-vide__ic")}
-        <p class="im-vide__titre">Your ${video ? "video" : "image"} will appear here</p>
-        <p class="doux petit">Describe it, then press Generate. The GPUs leave the chat model for the ${video ? "video" : "image"} model, and take it back at your next message.</p></div></div>`;
+        <p class="im-vide__titre">${tr(`Your ${video ? "video" : "image"} will appear here`, `${video ? "Ta vidéo" : "Ton image"} apparaîtra ici`)}</p>
+        <p class="doux petit">${tr(`Describe it, then press Generate. The GPUs leave the chat model for the ${video ? "video" : "image"} model, and take it back at your next message.`, `Décris-la, puis appuie sur Générer. Les cartes quittent le modèle de discussion pour le modèle ${video ? "vidéo" : "d'image"}, et le reprennent à ton prochain message.`)}</p></div></div>`;
     }
     el.querySelector(".im-cadre").style.setProperty("--ar", ratio(l, h));
   }
@@ -896,7 +896,7 @@ const Imagier = (() => {
       scene.mode = "travail"; scene.cle = cle;
       el.innerHTML = `<div class="carte__tete"><span class="carte__titre" data-r="titre" role="status"></span>
           <span class="im-scene__tete-droite"><span class="doux petit" data-r="temps"></span>${fin
-            ? `<button type="button" class="btn btn--icone btn--mini" data-r="fermer" title="Close" aria-label="Close">${ic("croix")}</button>` : ""}</span></div>
+            ? `<button type="button" class="btn btn--icone btn--mini" data-r="fermer" title="${tr("Close", "Fermer")}" aria-label="${tr("Close", "Fermer")}">${ic("croix")}</button>` : ""}</span></div>
         <div class="im-cadre${fin ? ` im-cadre--${v.state}` : ""}" data-r="cadre">
           <img class="im-apercu" data-r="apercu" alt="" hidden>
           <div class="im-attente" data-r="attente">${fin ? `<span class="im-fin-ic">${ic(v.state === "failed" ? "erreur" : "arreter")}</span>` : ""}</div></div>
@@ -913,15 +913,15 @@ const Imagier = (() => {
     else q("cadre").style.setProperty("--ar", ratio(...taille()));
     const autre = resume && resume.job && resume.job.id !== t.id;
     const video = v.kind === "video" || modele(p.model).kind === "video";
-    q("titre").textContent = fin ? (v.state === "failed" ? `The ${video ? "video" : "image"} could not be made` : "Stopped")
-      : video ? "Making your video" : (p.count || 1) > 1 ? "Making your images" : "Making your image";
+    q("titre").textContent = fin ? (v.state === "failed" ? tr(`The ${video ? "video" : "image"} could not be made`, `${video ? "La vidéo" : "L'image"} n'a pas pu être créée`) : tr("Stopped", "Création arrêtée"))
+      : video ? tr("Making your video", "Création de ta vidéo") : (p.count || 1) > 1 ? tr("Making your images", "Création de tes images") : tr("Making your image", "Création de ton image");
     const debut = v.created || null;
     const maintenant = Date.now() / 1000 + (t.decalage || 0);
     q("temps").textContent = debut ? duree(Math.max(0, (fin && v.finished ? v.finished : maintenant) - debut)) : "";
     q("prompt").textContent = p.prompt || "";
     if (fin) {
-      q("message").textContent = v.state === "failed" ? phrase(v.error || "the image server gave no reason")
-        : `The ${video ? "video" : "image"} was stopped before it was finished.`;
+      q("message").textContent = v.state === "failed" ? phrase(v.error || tr("the image server gave no reason", "le serveur d'images n'a pas donné de raison"))
+        : tr(`The ${video ? "video" : "image"} was stopped before it was finished.`, `La création ${video ? "de la vidéo" : "de l'image"} a été arrêtée avant la fin.`);
       const img = q("apercu");                        // the last preview, if sampling had begun, behind the icon
       if (v.preview && !img.dataset.src) { img.src = `data:image/png;base64,${v.preview}`; img.dataset.src = "fin"; img.hidden = false; }
       return;
@@ -948,7 +948,7 @@ const Imagier = (() => {
     scene.mode = "images"; scene.cle = cle;
     scene.url = URL.createObjectURL(f.video);
     scene.affiche = f.affiche ? URL.createObjectURL(f.affiche) : null;
-    el.innerHTML = `<div class="carte__tete"><span class="carte__titre" role="status">Last video</span>
+    el.innerHTML = `<div class="carte__tete"><span class="carte__titre" role="status">${tr("Last video", "Dernière vidéo")}</span>
         <span class="doux petit">${esc(quand(f.cree))}</span></div>
       <div class="im-cadre im-cadre--video"><video controls loop muted playsinline autoplay preload="auto"></video></div>
       <p class="im-scene__prompt"></p>
@@ -972,10 +972,10 @@ const Imagier = (() => {
     scene.mode = "images"; scene.cle = cle;
     scene.url = URL.createObjectURL(f.png);
     const plusieurs = fiches.length > 1;
-    el.innerHTML = `<div class="carte__tete"><span class="carte__titre" role="status">${plusieurs ? "Last images" : "Last image"}</span>
+    el.innerHTML = `<div class="carte__tete"><span class="carte__titre" role="status">${plusieurs ? tr("Last images", "Dernières images") : tr("Last image", "Dernière image")}</span>
         <span class="doux petit">${esc(quand(f.cree))}</span></div>
-      <button type="button" class="im-cadre im-cadre--image" data-r="ouvrir" title="Open in full size"><img alt=""></button>
-      ${plusieurs ? `<div class="im-bande" role="radiogroup" aria-label="Images of this run">${fiches.map((x, i) =>
+      <button type="button" class="im-cadre im-cadre--image" data-r="ouvrir" title="${tr("Open in full size", "Ouvrir en taille réelle")}"><img alt=""></button>
+      ${plusieurs ? `<div class="im-bande" role="radiogroup" aria-label="${tr("Images of this run", "Images de cette série")}">${fiches.map((x, i) =>
         `<button type="button" role="radio" class="im-bande__img" aria-checked="${i === scene.choix}" data-i="${i}" aria-label="Image ${i + 1}"><img alt="" src="${vignette(x)}"></button>`).join("")}</div>` : ""}
       <p class="im-scene__prompt"></p>
       <p class="petit doux im-scene__infos">${morceaux(infos(f))}</p>
@@ -992,16 +992,16 @@ const Imagier = (() => {
   function infos(f) {
     const m = modele(f.modele), propre = !m.fixed;     // steps and guidance said for a model that takes them
     if (f.video) {
-      return [m.label, taillePx(f.largeur, f.hauteur), `${nf(secondes(f), secondes(f) % 1 ? 1 : 0)} s at ${nf(f.fps)} fps`, f.son ? "with sound" : "",
-              propre ? `${nf(f.etapes)} steps` : "", propre ? `guidance ${nf(f.guidage, 1)}` : "", f.graine != null ? `seed ${f.graine}` : "",
-              f.refs ? "from a start image" : "", f.duree ? `made in ${duree(f.duree)}` : ""];
+      return [m.label, taillePx(f.largeur, f.hauteur), tr(`${nf(secondes(f), secondes(f) % 1 ? 1 : 0)} s at ${nf(f.fps)} fps`, `${nf(secondes(f), secondes(f) % 1 ? 1 : 0)}\u00a0s à ${nf(f.fps)}\u00a0i/s`), f.son ? tr("with sound", "avec le son") : "",
+              propre ? tr(`${nf(f.etapes)} steps`, `${nf(f.etapes)}\u00a0étapes`) : "", propre ? tr(`guidance ${nf(f.guidage, 1)}`, `guidage ${nf(f.guidage, 1)}`) : "", f.graine != null ? tr(`seed ${f.graine}`, `graine ${f.graine}`) : "",
+              f.refs ? tr("from a start image", "à partir d'une image de départ") : "", f.duree ? tr(`made in ${duree(f.duree)}`, `faite en ${duree(f.duree)}`) : ""];
     }
-    return [m.label, taillePx(f.largeur, f.hauteur), propre ? `${nf(f.etapes)} steps` : "",
-            propre ? `guidance ${nf(f.guidage, 1)}` : "", f.graine != null ? `seed ${f.graine}` : "",
-            f.refs ? `${nf(f.refs)} reference${f.refs > 1 ? "s" : ""}` : "", f.duree ? `made in ${duree(f.duree)}` : ""];
+    return [m.label, taillePx(f.largeur, f.hauteur), propre ? tr(`${nf(f.etapes)} steps`, `${nf(f.etapes)}\u00a0étapes`) : "",
+            propre ? tr(`guidance ${nf(f.guidage, 1)}`, `guidage ${nf(f.guidage, 1)}`) : "", f.graine != null ? tr(`seed ${f.graine}`, `graine ${f.graine}`) : "",
+            f.refs ? tr(`${nf(f.refs)} reference${f.refs > 1 ? "s" : ""}`, `${nf(f.refs)}\u00a0référence${f.refs > 1 ? "s" : ""}`) : "", f.duree ? tr(`made in ${duree(f.duree)}`, `faite en ${duree(f.duree)}`) : ""];
   }
-  const actions = (texte = true, f = null) => [["telecharger", "exporter", "Download"], ...(f && f.video ? [] : [["reference", "joindre", "Use as reference"]]),
-    ["reglages", "regenerer", "Use settings"], ["supprimer", "corbeille", "Delete"]].map(([a, i, l]) =>
+  const actions = (texte = true, f = null) => [["telecharger", "exporter", tr("Download", "Télécharger")], ...(f && f.video ? [] : [["reference", "joindre", tr("Use as reference", "Utiliser comme référence")]]),
+    ["reglages", "regenerer", tr("Use settings", "Reprendre les réglages")], ["supprimer", "corbeille", tr("Delete", "Supprimer")]].map(([a, i, l]) =>
     `<button type="button" class="btn btn--doux btn--petit" data-a="${a}" title="${l}" aria-label="${l}">${ic(i, "ic ic--p")}${texte ? `<span class="btn__texte">${l}</span>` : ""}</button>`).join("");
   function brancherActions(el, fiche) {
     for (const b of el.querySelectorAll("[data-a]")) {
@@ -1030,7 +1030,7 @@ const Imagier = (() => {
     if (iv.index >= 0) fermer();
     const ok = await ajouterRefs([new File([f.png], `image ${f.graine != null ? f.graine : f.id}.png`, {type: "image/png"})]);
     if (ok) {
-      annonce("succes", "Added as a reference image", "Say in the prompt what to change.", 4000);
+      annonce("succes", tr("Added as a reference image", "Ajoutée comme image de référence"), tr("Say in the prompt what to change.", "Dis dans la description ce qu'il faut changer."), 4000);
       $("im-prompt").focus();
       if (matchMedia("(max-width: 900px)").matches) $("im-form").scrollIntoView({block: "start", behavior: "smooth"});
     }
@@ -1051,7 +1051,7 @@ const Imagier = (() => {
     garder(); dessinerForm(); compter();
     if (!m.fixed || f.graine != null) $("im-avance").open = true;
     // its reference images are not kept with it: an edit needs them again
-    annonce("info", "Settings applied", `Its prompt, model, size and seed are in the form.${f.refs ? " Add its reference image again." : ""}`, f.refs ? 7000 : 4000);
+    annonce("info", tr("Settings applied", "Réglages repris"), tr(`Its prompt, model, size and seed are in the form.${f.refs ? " Add its reference image again." : ""}`, `Sa description, son modèle, sa taille et sa graine sont dans le formulaire.${f.refs ? " Ajoute à nouveau son image de référence." : ""}`), f.refs ? 7000 : 4000);
     if (matchMedia("(max-width: 900px)").matches) $("im-form").scrollIntoView({block: "start", behavior: "smooth"});
     $("im-prompt").focus();
   }
@@ -1079,7 +1079,7 @@ const Imagier = (() => {
     $("im-prompt").value = reglages.prompt;
     garder(); dessinerForm(); compter();
     $("im-avance").open = true;
-    annonce("info", "Settings applied", `Its prompt, model, size, duration and seed are in the form.${f.refs ? " Add its start image again." : ""}`, f.refs ? 7000 : 4000);
+    annonce("info", tr("Settings applied", "Réglages repris"), tr(`Its prompt, model, size, duration and seed are in the form.${f.refs ? " Add its start image again." : ""}`, `Sa description, son modèle, sa taille, sa durée et sa graine sont dans le formulaire.${f.refs ? " Ajoute à nouveau son image de départ." : ""}`), f.refs ? 7000 : 4000);
     if (matchMedia("(max-width: 900px)").matches) $("im-form").scrollIntoView({block: "start", behavior: "smooth"});
     $("im-prompt").focus();
   }
@@ -1126,10 +1126,12 @@ const Imagier = (() => {
     const ref = $("iv-actions").querySelector('[data-a="reference"]');
     if (ref) ref.hidden = video;
     const voisin = (i) => galerie[i] && galerie[i].video ? "video" : "image";
-    for (const [id, i, mot] of [["iv-avant", iv.index - 1, "Previous"], ["iv-apres", iv.index + 1, "Next"]]) {
-      $(id).title = `${mot} ${voisin(i)}`; $(id).setAttribute("aria-label", `${mot} ${voisin(i)}`);
+    // (EN/FR) the French puts the word after the noun ("Image précédente"): the whole name in each language
+    for (const [id, i, mot, motFr] of [["iv-avant", iv.index - 1, "Previous", "précédente"], ["iv-apres", iv.index + 1, "Next", "suivante"]]) {
+      const nom = tr(`${mot} ${voisin(i)}`, `${voisin(i) === "video" ? "Vidéo" : "Image"} ${motFr}`);
+      $(id).title = nom; $(id).setAttribute("aria-label", nom);
     }
-    $("iv-titre").textContent = `${nf(iv.index + 1)} of ${nf(galerie.length)}`;
+    $("iv-titre").textContent = tr(`${nf(iv.index + 1)} of ${nf(galerie.length)}`, `${nf(iv.index + 1)} sur ${nf(galerie.length)}`);
     $("iv-prompt").textContent = f.prompt;
     $("iv-infos").innerHTML = morceaux([quand(f.cree), ...infos(f)]);
     $("iv-avant").disabled = iv.index <= 0;
@@ -1152,32 +1154,32 @@ const Imagier = (() => {
     $("im-inst-stop").hidden = !enCours;
     const note = $("im-inst-note");
     if (enCours) {
-      $("im-inst-titre").textContent = `Installing ${j.label}`;
-      $("im-inst-taille").textContent = `${gb(j.done)} of ${gb(j.total)}`;
+      $("im-inst-titre").textContent = tr(`Installing ${j.label}`, `Installation de ${j.label}`);
+      $("im-inst-taille").textContent = tr(`${gb(j.done)} of ${gb(j.total)}`, `${gb(j.done)} sur ${gb(j.total)}`);
       $("im-inst-plein").style.width = `${j.total ? Math.min(100, (100 * j.done) / j.total) : 0}%`;
-      const quoi = {starting: "Starting", checking: "Checking what an earlier install left", downloading: j.file,
-                    retrying: "The connection was cut: trying again", converting: "Making the model's file, about 2 min",
-                    verifying: "Checking the model's file",
-                    extracting: "Unpacking ffmpeg"}[j.state];
+      const quoi = {starting: tr("Starting", "Démarrage"), checking: tr("Checking what an earlier install left", "Contrôle de ce qu'a laissé une installation précédente"), downloading: j.file,
+                    retrying: tr("The connection was cut: trying again", "La connexion a été coupée\u00a0: nouvel essai"), converting: tr("Making the model's file, about 2 min", "Création du fichier du modèle, environ 2\u00a0min"),
+                    verifying: tr("Checking the model's file", "Contrôle du fichier du modèle"),
+                    extracting: tr("Unpacking ffmpeg", "Extraction de ffmpeg")}[j.state];
       const vite = j.state === "downloading" && j.speed;
-      $("im-inst-infos").innerHTML = morceaux([j.step ? `File ${nf(j.step)} of ${nf(j.steps)}` : "", quoi,   // not "File 0 of 4" at the start
-        vite ? `${nf(j.speed / 1e6)} MB/s` : "", vite && j.left_s != null ? `about ${duree(j.left_s)} left` : ""]);
+      $("im-inst-infos").innerHTML = morceaux([j.step ? tr(`File ${nf(j.step)} of ${nf(j.steps)}`, `Fichier ${nf(j.step)} sur ${nf(j.steps)}`) : "", quoi,   // not "File 0 of 4" at the start
+        vite ? tr(`${nf(j.speed / 1e6)} MB/s`, `${nf(j.speed / 1e6)}\u00a0Mo/s`) : "", vite && j.left_s != null ? tr(`about ${duree(j.left_s)} left`, `il reste environ ${duree(j.left_s)}`) : ""]);
       note.hidden = true;
       return;
     }
-    $("im-inst-titre").textContent = `Install ${m.label}`;
+    $("im-inst-titre").textContent = tr(`Install ${m.label}`, `Installer ${m.label}`);
     $("im-inst-taille").textContent = gb(plan.download);
-    $("im-inst-infos").innerHTML = morceaux([`${nf(plan.files)} ${plan.files > 1 ? "files" : "file"}`,
-      `${gb(plan.disk)} needed on the disk`, `${gb(plan.free)} free`]);
-    $("im-inst-licences").innerHTML = `<span class="im-installer__lib">Licenses:</span>` + (plan.licenses || []).map((x) =>
+    $("im-inst-infos").innerHTML = morceaux([tr(`${nf(plan.files)} ${plan.files > 1 ? "files" : "file"}`, `${nf(plan.files)}\u00a0${plan.files > 1 ? "fichiers" : "fichier"}`),
+      tr(`${gb(plan.disk)} needed on the disk`, `${gb(plan.disk)} nécessaires sur le disque`), tr(`${gb(plan.free)} free`, `${gb(plan.free)} libres`)]);
+    $("im-inst-licences").innerHTML = `<span class="im-installer__lib">${tr("Licenses:", "Licences\u00a0:")}</span>` + (plan.licenses || []).map((x) =>
       `<span class="morceau"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}</a></span>`).join("");
     note.hidden = !plan.blocked && !plan.convert;
     note.dataset.ton = plan.blocked ? "alerte" : "";
-    note.textContent = plan.blocked || "Its file is made here from the release's BF16 file, in about 2 min.";
+    note.textContent = plan.blocked || tr("Its file is made here from the release's BF16 file, in about 2 min.", "Son fichier est créé ici à partir du fichier BF16 d'origine, en 2\u00a0min environ.");
     const bouton = $("im-inst-go");
-    bouton.textContent = `Install · ${gb(plan.download)}`;
+    bouton.textContent = tr(`Install · ${gb(plan.download)}`, `Installer · ${gb(plan.download)}`);
     bouton.disabled = !!plan.blocked || !$("im-inst-accord").checked;
-    bouton.title = plan.blocked ? plan.blocked : $("im-inst-accord").checked ? "" : "Accept the licenses first";
+    bouton.title = plan.blocked ? plan.blocked : $("im-inst-accord").checked ? "" : tr("Accept the licenses first", "Accepte d'abord les licences");
   }
 
   async function installer() {
@@ -1193,7 +1195,7 @@ const Imagier = (() => {
       $("im-inst-accord").checked = false;
       suivreInstallation();
     } catch (e) {
-      annonce("erreur", `${m.label} could not be installed`, e.message || String(e), 8000);
+      annonce("erreur", tr(`${m.label} could not be installed`, `${m.label} n'a pas pu être installé`), e.message || String(e), 8000);
     }
     dessinerInstallation();
   }
@@ -1204,7 +1206,7 @@ const Imagier = (() => {
       const r = await fetch("api/images/install/cancel", {method: "POST", headers: entetes(true), body: "{}", signal: delai(15000)});
       if (!r.ok) throw await refus(r);
     } catch (e) {
-      annonce("erreur", "The install could not be stopped", e.message || String(e), 6000);
+      annonce("erreur", tr("The install could not be stopped", "Impossible d'arrêter l'installation"), e.message || String(e), 6000);
     }
     $("im-inst-stop").disabled = false;
     suivreInstallation(true);
@@ -1220,12 +1222,12 @@ const Imagier = (() => {
 
   function finInstallation(j) {
     if (j.state === "done") {
-      annonce("succes", `${j.label} is installed`, "", 8000);
+      annonce("succes", tr(`${j.label} is installed`, `${j.label} est installé`), "", 8000);
       if (modele(j.model).available) { reglages.modele = j.model; choixAbsent = false; garder(); }
     } else if (j.state === "failed") {
-      annonce("erreur", `${j.label} could not be installed`, phrase(j.error), 12000);
+      annonce("erreur", tr(`${j.label} could not be installed`, `${j.label} n'a pas pu être installé`), phrase(j.error), 12000);
     } else if (j.state === "cancelled") {
-      annonce("info", "The install was stopped", j.label, 6000);
+      annonce("info", tr("The install was stopped", "L'installation a été arrêtée"), j.label, 6000);
     }
   }
 
@@ -1257,7 +1259,7 @@ const Imagier = (() => {
 
   function compter() {
     const n = $("im-prompt").value.length;
-    $("o-im-prompt").textContent = n > 3000 ? `${nf(n)} of ${nf(4000)}` : "";
+    $("o-im-prompt").textContent = n > 3000 ? tr(`${nf(n)} of ${nf(4000)}`, `${nf(n)} sur ${nf(4000)}`) : "";
   }
 
   // ------------------------------------------------------------------ wiring
@@ -1279,7 +1281,7 @@ const Imagier = (() => {
       const fs = [...((e.clipboardData || {}).files || [])].filter((f) => f.type.startsWith("image/"));
       if (!fs.length) return;
       e.preventDefault();
-      ajouterRefs(fs, "pasted image");
+      ajouterRefs(fs, tr("pasted image", "image collée"));
     });
     $("im-negatif").addEventListener("input", () => { reglages.negatif = $("im-negatif").value; garder(false); });
     $("im-inst-go").onclick = installer;
@@ -1322,7 +1324,7 @@ const Imagier = (() => {
     $("im-retablir").onclick = () => {
       reglages = {...reglages, nombre: 1, etapesPar: {}, guidagePar: {}, graine: "", negatif: ""};
       garder(); dessinerForm();
-      annonce("info", "Default settings restored", "The prompt and the size stay as they are.", 3000);
+      annonce("info", tr("Default settings restored", "Réglages par défaut rétablis"), tr("The prompt and the size stay as they are.", "La description et la taille ne changent pas."), 3000);
     };
     $("im-fichiers").onchange = () => { const fs = [...$("im-fichiers").files]; $("im-fichiers").value = ""; ajouterRefs(fs); };
     const form = $("im-form");
@@ -1372,7 +1374,7 @@ const Imagier = (() => {
     });
   }
   function lireNote() {                                // the card the images are made on
-    $("im-moteur-note").textContent = etat && etat.card != null ? `GPU ${etat.card}` : "";
+    $("im-moteur-note").textContent = etat && etat.card != null ? tr(`GPU ${etat.card}`, `Carte ${etat.card}`) : "";
   }
 
   // the tab is shown: the server's state again, and the gallery as other tabs may have left it
@@ -1398,15 +1400,16 @@ const Imagier = (() => {
     if (!j) return null;
     // every one begins with "Image" (or "Video"): on a phone the pill keeps its first word
     // and "Video" for a video
-    const Q = j.kind === "video" || modele((j.params || {}).model).kind === "video" ? "Video" : "Image";
-    if (j.state === "switching") return {etat: "chargement", texte: `${Q} · switching the GPUs`};
-    if (j.state === "starting") return {etat: "chargement", texte: `${Q} · starting its model`};
+    // (EN/FR) "video" decides, not the word shown ("Video", "Vidéo")
+    const video = j.kind === "video" || modele((j.params || {}).model).kind === "video", Q = video ? tr("Video", "Vidéo") : "Image";
+    if (j.state === "switching") return {etat: "chargement", texte: tr(`${Q} · switching the GPUs`, `${Q} · bascule des cartes`)};
+    if (j.state === "starting") return {etat: "chargement", texte: tr(`${Q} · starting its model`, `${Q} · démarrage de son modèle`)};
     if (j.state !== "generating") return null;
     const p = j.progress || {};
-    const phases = {preparing: "preparing", conditioning: "preparing", vae_encode: Q === "Video" ? "reading the start image" : "reading references",
-                    vae_decode: Q === "Video" ? "decoding the frames" : "decoding", audio_decode: "decoding the sound", encoding: "saving"};
-    return {etat: "ecriture", texte: p.stage === "sampling" && p.total ? `${Q} · step ${nf(p.completed || 0)} of ${nf(p.total)}`
-      : charge(p) ? `${Q} · loading the model` : `${Q} · ${phases[p.stage] || "preparing"}`};
+    const phases = {preparing: tr("preparing", "préparation"), conditioning: tr("preparing", "préparation"), vae_encode: video ? tr("reading the start image", "lecture de l'image de départ") : tr("reading references", "lecture des références"),
+                    vae_decode: video ? tr("decoding the frames", "décodage des images") : tr("decoding", "décodage"), audio_decode: tr("decoding the sound", "décodage du son"), encoding: tr("saving", "enregistrement")};
+    return {etat: "ecriture", texte: p.stage === "sampling" && p.total ? tr(`${Q} · step ${nf(p.completed || 0)} of ${nf(p.total)}`, `${Q} · étape ${nf(p.completed || 0)} sur ${nf(p.total)}`)
+      : charge(p) ? tr(`${Q} · loading the model`, `${Q} · chargement du modèle`) : `${Q} · ${phases[p.stage] || tr("preparing", "préparation")}`};
   }
 
   return {init, montrer, mesures, pastille};

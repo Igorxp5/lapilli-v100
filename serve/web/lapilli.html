@@ -21,33 +21,36 @@
   }
 </script>
 <script defer src="web/marked.umd.js"></script>
+<script defer src="web/lapilli-langue.js"></script>
 <script defer src="web/lapilli-monitor.js"></script>
 <script defer src="web/lapilli-images.js"></script>
 <script defer src="web/lapilli.js"></script>
 </head>
 <body>
 <header class="entete">
-  <button class="btn btn--icone entete__panneau" id="btn-panneau" type="button" title="Show or hide conversations"
-          aria-label="Show or hide conversations" aria-controls="convs" aria-expanded="true">
+  <button class="btn btn--icone entete__panneau" id="btn-panneau" type="button" title="Show or hide conversations" data-fr-title="Afficher ou masquer les conversations"
+          aria-label="Show or hide conversations" data-fr-aria-label="Afficher ou masquer les conversations" aria-controls="convs" aria-expanded="true">
     <svg class="ic"><use href="web/lapilli-icons.svg#i-panneau"/></svg></button>
-  <a class="marque" href="#" id="marque" aria-label="Lapilli, go to chat">
+  <a class="marque" href="#" id="marque" aria-label="Lapilli, go to chat" data-fr-aria-label="Lapilli, aller à la discussion">
     <img src="web/lapilli-logo.svg" alt="" width="28" height="28"><span>Lapilli</span></a>
-  <nav class="onglets" role="tablist" aria-label="Views">
-    <button class="onglet" role="tab" id="onglet-discussion" data-vue="discussion" title="Chat" aria-label="Chat" aria-controls="vue-discussion" aria-selected="true">
-      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-discussion"/></svg><span>Chat</span></button>
+  <nav class="onglets" role="tablist" aria-label="Views" data-fr-aria-label="Vues">
+    <button class="onglet" role="tab" id="onglet-discussion" data-vue="discussion" title="Chat" data-fr-title="Discussion" aria-label="Chat" data-fr-aria-label="Discussion" aria-controls="vue-discussion" aria-selected="true">
+      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-discussion"/></svg><span data-fr="Discussion">Chat</span></button>
     <button class="onglet" role="tab" id="onglet-images" data-vue="images" title="Images" aria-label="Images" aria-controls="vue-images" aria-selected="false" hidden>
       <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-image"/></svg><span>Images</span></button>
-    <button class="onglet" role="tab" id="onglet-moniteur" data-vue="moniteur" title="Monitor" aria-label="Monitor" aria-controls="vue-moniteur" aria-selected="false">
-      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-moniteur"/></svg><span>Monitor</span></button>
+    <button class="onglet" role="tab" id="onglet-moniteur" data-vue="moniteur" title="Monitor" data-fr-title="Moniteur" aria-label="Monitor" data-fr-aria-label="Moniteur" aria-controls="vue-moniteur" aria-selected="false">
+      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-moniteur"/></svg><span data-fr="Moniteur">Monitor</span></button>
     <button class="onglet" role="tab" id="onglet-experts" data-vue="experts" title="Experts" aria-label="Experts" aria-controls="vue-experts" aria-selected="false" hidden>
       <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-experts"/></svg><span>Experts</span></button>
-    <button class="onglet" role="tab" id="onglet-apropos" data-vue="apropos" title="About" aria-label="About" aria-controls="vue-apropos" aria-selected="false">
-      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-info"/></svg><span>About</span></button>
+    <button class="onglet" role="tab" id="onglet-apropos" data-vue="apropos" title="About" data-fr-title="À propos" aria-label="About" data-fr-aria-label="À propos" aria-controls="vue-apropos" aria-selected="false">
+      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-info"/></svg><span data-fr="À propos">About</span></button>
   </nav>
   <span class="entete__espace"></span>
   <span class="pastille" id="pastille" data-etat="connexion" role="status" aria-live="polite">
-    <span class="pastille__point"></span><span class="pastille__texte" id="pastille-texte">Connecting…</span></span>
-  <button class="btn btn--icone" id="btn-theme" type="button" title="Light or dark theme" aria-label="Switch between light and dark theme">
+    <span class="pastille__point"></span><span class="pastille__texte" id="pastille-texte" data-fr="Connexion…">Connecting…</span></span>
+  <button class="btn btn--icone btn--langue" id="langue" type="button" title="Page language: English or French" aria-label="Page language"
+          data-fr-title="Langue de la page : anglais ou français" data-fr-aria-label="Langue de la page">EN</button>
+  <button class="btn btn--icone" id="btn-theme" type="button" title="Light or dark theme" data-fr-title="Thème clair ou sombre" aria-label="Switch between light and dark theme" data-fr-aria-label="Passer du thème clair au thème sombre">
     <svg class="ic"><use id="ic-theme" href="web/lapilli-icons.svg#i-lune"/></svg></button>
 </header>
 
@@ -57,11 +60,11 @@
     <aside class="convs" id="convs" aria-label="Conversations" data-ouvert="true">
       <div class="convs__tete">
         <span class="convs__titre">Conversations</span>
-        <button class="btn btn--doux btn--petit" id="btn-nouvelle" type="button" title="Start a new conversation">
+        <button class="btn btn--doux btn--petit" id="btn-nouvelle" type="button" title="Start a new conversation" data-fr-texte="Nouvelle" data-fr-title="Commencer une nouvelle conversation">
           <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-nouveau"/></svg>New</button>
       </div>
       <div class="convs__liste" id="convs-liste"></div>
-      <p class="convs__note">Saved in this browser only.</p>
+      <p class="convs__note" data-fr="Gardées dans ce navigateur seulement.">Saved in this browser only.</p>
     </aside>
     <div class="voile voile--convs" id="voile-convs" hidden></div>
 
@@ -70,45 +73,45 @@
         <div class="fil" id="fil">
           <div class="accueil" id="accueil">
             <img class="accueil__marque" src="web/lapilli-logo.svg" alt="" width="64" height="64">
-            <h1 class="accueil__titre">Hello, what would you like to talk about?</h1>
-            <p class="accueil__sous" id="accueil-sous">Lapilli runs on your own GPUs. Nothing leaves your machine.</p>
+            <h1 class="accueil__titre" data-fr="Bonjour, de quoi veux-tu parler&#8239;?">Hello, what would you like to talk about?</h1>
+            <p class="accueil__sous" id="accueil-sous" data-fr="Lapilli tourne sur tes propres cartes. Rien ne sort de ta machine.">Lapilli runs on your own GPUs. Nothing leaves your machine.</p>
             <div class="suggestions" id="suggestions">
-              <button type="button" class="suggestion" data-q="Explain in simple terms how a volcano works, with a small table of eruption types.">
-                <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-reflexion"/></svg><span>How does a volcano work?</span></button>
-              <button type="button" class="suggestion" data-q="Write a Python function that computes the mean and the median of a list, with examples.">
-                <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-fichier"/></svg><span>A commented Python function</span></button>
-              <button type="button" class="suggestion" data-q="Suggest a simple, balanced weekly menu, as a table.">
-                <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-couches"/></svg><span>A weekly menu</span></button>
-              <button type="button" class="suggestion" data-q="Sum up in five points what you need to know to take good care of a car.">
-                <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-succes"/></svg><span>Five quick tips</span></button>
+              <button type="button" class="suggestion" data-q="Explain in simple terms how a volcano works, with a small table of eruption types." data-fr-q="Explique simplement comment fonctionne un volcan, avec un petit tableau des types d&#x27;éruption.">
+                <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-reflexion"/></svg><span data-fr="Comment fonctionne un volcan&#8239;?">How does a volcano work?</span></button>
+              <button type="button" class="suggestion" data-q="Write a Python function that computes the mean and the median of a list, with examples." data-fr-q="Écris une fonction Python qui calcule la moyenne et la médiane d&#x27;une liste, avec des exemples.">
+                <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-fichier"/></svg><span data-fr="Une fonction Python commentée">A commented Python function</span></button>
+              <button type="button" class="suggestion" data-q="Suggest a simple, balanced weekly menu, as a table." data-fr-q="Propose un menu de la semaine simple et équilibré, sous forme de tableau.">
+                <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-couches"/></svg><span data-fr="Un menu de la semaine">A weekly menu</span></button>
+              <button type="button" class="suggestion" data-q="Sum up in five points what you need to know to take good care of a car." data-fr-q="Résume en cinq points ce qu&#x27;il faut savoir pour bien entretenir une voiture.">
+                <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-succes"/></svg><span data-fr="Cinq conseils en bref">Five quick tips</span></button>
             </div>
           </div>
         </div>
       </div>
-      <button class="vers-bas" id="vers-bas" type="button" title="Scroll to the end of the conversation" aria-label="Scroll to the end of the conversation" hidden>
+      <button class="vers-bas" id="vers-bas" type="button" title="Scroll to the end of the conversation" data-fr-title="Aller à la fin de la conversation" aria-label="Scroll to the end of the conversation" data-fr-aria-label="Aller à la fin de la conversation" hidden>
         <svg class="ic"><use href="web/lapilli-icons.svg#i-bas"/></svg></button>
 
       <div class="saisie-zone">
         <form class="saisie" id="saisie-form" autocomplete="off">
           <div class="pieces" id="pieces" hidden></div>
-          <textarea id="saisie" rows="1" placeholder="Type a message…" aria-label="Your message"></textarea>
+          <textarea id="saisie" rows="1" placeholder="Type a message…" data-fr-placeholder="Écris un message…" aria-label="Your message" data-fr-aria-label="Ton message"></textarea>
           <div class="saisie__barre">
-            <button type="button" class="btn btn--icone" id="btn-joindre" title="Attach a text file (or drop it here)" aria-label="Attach a text file">
+            <button type="button" class="btn btn--icone" id="btn-joindre" title="Attach a text file (or drop it here)" data-fr-title="Joindre un fichier texte (ou le déposer ici)" aria-label="Attach a text file" data-fr-aria-label="Joindre un fichier texte">
               <svg class="ic"><use href="web/lapilli-icons.svg#i-joindre"/></svg></button>
             <input type="file" id="fichiers" multiple hidden>
-            <button type="button" class="btn btn--icone" id="btn-nouvelle-2" title="New conversation" aria-label="New conversation">
+            <button type="button" class="btn btn--icone" id="btn-nouvelle-2" title="New conversation" data-fr-title="Nouvelle conversation" aria-label="New conversation" data-fr-aria-label="Nouvelle conversation">
               <svg class="ic"><use href="web/lapilli-icons.svg#i-nouveau"/></svg></button>
-            <button type="button" class="btn btn--icone" id="btn-exporter" title="Save the conversation (Markdown)" aria-label="Save the conversation">
+            <button type="button" class="btn btn--icone" id="btn-exporter" title="Save the conversation (Markdown)" data-fr-title="Enregistrer la conversation (Markdown)" aria-label="Save the conversation" data-fr-aria-label="Enregistrer la conversation">
               <svg class="ic"><use href="web/lapilli-icons.svg#i-exporter"/></svg></button>
-            <button type="button" class="reglage-puce" id="btn-reglages" title="Response settings" aria-label="Response settings">
-              <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-reglages"/></svg><span id="reglage-resume">Medium thinking</span></button>
-            <button type="button" class="reglage-puce jauge-puce" id="btn-jauge" title="Context" aria-label="Context use" hidden>
+            <button type="button" class="reglage-puce" id="btn-reglages" title="Response settings" data-fr-title="Réglages des réponses" aria-label="Response settings" data-fr-aria-label="Réglages des réponses">
+              <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-reglages"/></svg><span id="reglage-resume" data-fr="Réflexion moyenne">Medium thinking</span></button>
+            <button type="button" class="reglage-puce jauge-puce" id="btn-jauge" title="Context" data-fr-title="Contexte" aria-label="Context use" data-fr-aria-label="Contexte utilisé" hidden>
               <svg class="jauge-anneau" viewBox="0 0 20 20" aria-hidden="true"><circle class="jauge-anneau__fond" cx="10" cy="10" r="7.5"/><circle class="jauge-anneau__arc" id="jauge-arc" cx="10" cy="10" r="7.5" pathLength="100"/></svg><span id="jauge-texte"></span></button>
             <span class="saisie__espace"></span>
-            <span class="saisie__aide" id="saisie-aide">Shift+Enter: new line</span>
-            <button type="button" class="btn btn--doux" id="btn-arreter" title="Stop the response" aria-label="Stop the response" hidden>
-              <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-arreter"/></svg><span class="btn__texte">Stop</span></button>
-            <button type="submit" class="btn btn--accent btn--envoyer" id="btn-envoyer" title="Send (Enter)" aria-label="Send">
+            <span class="saisie__aide" id="saisie-aide" data-fr="Maj+Entrée&nbsp;: nouvelle ligne">Shift+Enter: new line</span>
+            <button type="button" class="btn btn--doux" id="btn-arreter" title="Stop the response" data-fr-title="Arrêter la réponse" aria-label="Stop the response" data-fr-aria-label="Arrêter la réponse" hidden>
+              <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-arreter"/></svg><span class="btn__texte" data-fr="Arrêter">Stop</span></button>
+            <button type="submit" class="btn btn--accent btn--envoyer" id="btn-envoyer" title="Send (Enter)" data-fr-title="Envoyer (Entrée)" aria-label="Send" data-fr-aria-label="Envoyer">
               <svg class="ic"><use href="web/lapilli-icons.svg#i-envoyer"/></svg></button>
           </div>
         </form>
@@ -120,20 +123,20 @@
   <section class="vue vue--defile" id="vue-images" role="tabpanel" aria-labelledby="onglet-images" hidden>
     <div class="imagier">
       <form class="carte im-creer" id="im-form" autocomplete="off" novalidate>
-        <div class="carte__tete"><span class="carte__titre" id="im-titre">Create an image</span><span class="doux petit im-moteur" id="im-moteur-note"></span></div>
+        <div class="carte__tete"><span class="carte__titre" id="im-titre" data-fr="Créer une image">Create an image</span><span class="doux petit im-moteur" id="im-moteur-note"></span></div>
         <div class="champ">
-          <label class="champ__libelle" for="im-prompt">Prompt <output id="o-im-prompt"></output></label>
+          <label class="champ__libelle" for="im-prompt" data-fr-texte="Description">Prompt <output id="o-im-prompt"></output></label>
           <textarea class="entree entree--zone im-prompt" id="im-prompt" rows="5" maxlength="4000"
-                    placeholder="Describe the image: its subject, the place, the light, the style…"></textarea>
+                    placeholder="Describe the image: its subject, the place, the light, the style…" data-fr-placeholder="Décris l&#x27;image&nbsp;: son sujet, le lieu, la lumière, le style…"></textarea>
         </div>
         <div class="champ">
-          <span class="champ__libelle" id="lib-im-refs">Reference images <output id="o-im-refs">optional</output></span>
+          <span class="champ__libelle" id="lib-im-refs" data-fr-texte="Images de référence">Reference images <output id="o-im-refs" data-fr="facultatif">optional</output></span>
           <div class="im-refs" id="im-refs" role="list" aria-labelledby="lib-im-refs"></div>
           <input type="file" id="im-fichiers" accept="image/png,image/jpeg,image/webp" multiple hidden>
           <span class="doux petit" id="im-refs-note"></span>
         </div>
         <div class="champ">
-          <span class="champ__libelle" id="lib-im-modele">Model</span>
+          <span class="champ__libelle" id="lib-im-modele" data-fr="Modèle">Model</span>
           <div class="im-modeles" id="im-modele" role="radiogroup" aria-labelledby="lib-im-modele"></div>
           <!-- (Lapilli) a model that is not installed yet: its files downloaded by the server, licenses accepted -->
           <div class="im-installer" id="im-installer" hidden>
@@ -143,11 +146,11 @@
             <div class="im-installer__infos" id="im-inst-infos"></div>
             <div class="im-installer__licences" id="im-inst-licences"></div>
             <label class="im-installer__accord" id="im-inst-accord-ligne"><input type="checkbox" id="im-inst-accord">
-              <span>I accept these licenses</span></label>
+              <span data-fr="J&#x27;accepte ces licences">I accept these licenses</span></label>
             <p class="im-installer__note" id="im-inst-note" hidden></p>
             <div class="im-installer__pied">
-              <button type="button" class="btn btn--accent btn--petit" id="im-inst-go">Install</button>
-              <button type="button" class="btn btn--doux btn--petit" id="im-inst-stop" hidden>Cancel the install</button>
+              <button type="button" class="btn btn--accent btn--petit" id="im-inst-go" data-fr="Installer">Install</button>
+              <button type="button" class="btn btn--doux btn--petit" id="im-inst-stop" hidden data-fr="Annuler l&#x27;installation">Cancel the install</button>
             </div>
           </div>
         </div>
@@ -156,58 +159,58 @@
           <div class="im-formats" id="im-format" role="radiogroup" aria-labelledby="lib-im-format"></div>
         </div>
         <div class="champ" id="im-taille-champ">
-          <span class="champ__libelle" id="lib-im-taille">Size <output id="o-im-taille"></output></span>
+          <span class="champ__libelle" id="lib-im-taille" data-fr-texte="Taille">Size <output id="o-im-taille"></output></span>
           <div class="segments segments--deux" id="im-taille" role="radiogroup" aria-labelledby="lib-im-taille">
-            <button type="button" role="radio" data-v="standard">Standard</button><button type="button" role="radio" data-v="grand">Large</button>
+            <button type="button" role="radio" data-v="standard">Standard</button><button type="button" role="radio" data-v="grand" data-fr="Grande">Large</button>
           </div>
         </div>
         <div class="im-libre" id="im-libre" hidden>
-          <div class="champ"><label class="champ__libelle" for="im-largeur">Width</label>
+          <div class="champ"><label class="champ__libelle" for="im-largeur" data-fr="Largeur">Width</label>
             <input class="entree" id="im-largeur" type="number" min="256" max="2816" step="32" inputmode="numeric"></div>
-          <div class="champ"><label class="champ__libelle" for="im-hauteur">Height</label>
+          <div class="champ"><label class="champ__libelle" for="im-hauteur" data-fr="Hauteur">Height</label>
             <input class="entree" id="im-hauteur" type="number" min="256" max="2816" step="32" inputmode="numeric"></div>
           <span class="doux petit im-libre__note" id="im-libre-note"></span>
         </div>
         <div class="champ" id="im-duree-champ" hidden>
-          <span class="champ__libelle" id="lib-im-duree">Duration <output id="o-im-duree"></output></span>
+          <span class="champ__libelle" id="lib-im-duree" data-fr-texte="Durée">Duration <output id="o-im-duree"></output></span>
           <div class="segments" id="im-duree" role="radiogroup" aria-labelledby="lib-im-duree">
             <button type="button" role="radio" data-v="1">1 s</button><button type="button" role="radio" data-v="2">2 s</button><button type="button" role="radio" data-v="3">3 s</button><button type="button" role="radio" data-v="5">5 s</button>
           </div>
         </div>
         <details class="avance" id="im-avance">
-          <summary><span>Advanced settings</span><svg class="ic ic--p chevron"><use href="web/lapilli-icons.svg#i-chevron"/></svg></summary>
+          <summary><span data-fr="Réglages avancés">Advanced settings</span><svg class="ic ic--p chevron"><use href="web/lapilli-icons.svg#i-chevron"/></svg></summary>
           <div class="avance__corps">
             <div class="champ" id="im-nombre-champ">
-              <span class="champ__libelle" id="lib-im-nombre">Number of images <output id="o-im-nombre"></output></span>
+              <span class="champ__libelle" id="lib-im-nombre" data-fr-texte="Nombre d&#x27;images">Number of images <output id="o-im-nombre"></output></span>
               <div class="segments" id="im-nombre" role="radiogroup" aria-labelledby="lib-im-nombre">
                 <button type="button" role="radio" data-v="1">1</button><button type="button" role="radio" data-v="2">2</button><button type="button" role="radio" data-v="3">3</button><button type="button" role="radio" data-v="4">4</button>
               </div>
             </div>
             <div class="champ">
-              <label class="champ__libelle" for="im-etapes">Steps <output id="o-im-etapes"></output></label>
+              <label class="champ__libelle" for="im-etapes" data-fr-texte="Étapes">Steps <output id="o-im-etapes"></output></label>
               <input class="curseur" type="range" id="im-etapes" min="4" max="100" step="1">
             </div>
             <div class="champ">
-              <label class="champ__libelle" for="im-guidage">Guidance <output id="o-im-guidage"></output></label>
+              <label class="champ__libelle" for="im-guidage" data-fr-texte="Guidage">Guidance <output id="o-im-guidage"></output></label>
               <input class="curseur" type="range" id="im-guidage" min="1" max="20" step="0.5">
             </div>
             <div class="champ">
-              <label class="champ__libelle" for="im-negatif">Negative prompt <output>what to avoid</output></label>
-              <textarea class="entree entree--zone im-negatif" id="im-negatif" rows="2" maxlength="4000" placeholder="blurry, distorted text…"></textarea>
+              <label class="champ__libelle" for="im-negatif" data-fr-texte="À éviter">Negative prompt <output data-fr="description négative">what to avoid</output></label>
+              <textarea class="entree entree--zone im-negatif" id="im-negatif" rows="2" maxlength="4000" placeholder="blurry, distorted text…" data-fr-placeholder="flou, texte déformé…"></textarea>
             </div>
             <span class="doux petit" id="im-turbo-note"></span>
             <div class="champ">
-              <label class="champ__libelle" for="im-graine">Seed <output>empty: random</output></label>
-              <input class="entree" id="im-graine" type="number" min="0" step="1" placeholder="Random" inputmode="numeric">
+              <label class="champ__libelle" for="im-graine" data-fr-texte="Graine">Seed <output data-fr="vide&nbsp;: au hasard">empty: random</output></label>
+              <input class="entree" id="im-graine" type="number" min="0" step="1" placeholder="Random" data-fr-placeholder="Au hasard" inputmode="numeric">
             </div>
-            <div><button class="btn btn--doux btn--petit" id="im-retablir" type="button">
+            <div><button class="btn btn--doux btn--petit" id="im-retablir" type="button" data-fr-texte="Réinitialiser">
               <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-regenerer"/></svg>Reset</button></div>
           </div>
         </details>
         <div class="carte__pied im-pied">
-          <button type="submit" class="btn btn--accent" id="im-generer">
+          <button type="submit" class="btn btn--accent" id="im-generer" data-fr-texte="Générer">
             <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-image"/></svg>Generate</button>
-          <button type="button" class="btn btn--doux" id="im-arreter" hidden>
+          <button type="button" class="btn btn--doux" id="im-arreter" hidden data-fr-texte="Arrêter">
             <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-arreter"/></svg>Stop</button>
           <span class="doux petit im-pied__note" id="im-pied-note"></span>
         </div>
@@ -216,9 +219,9 @@
       <div class="im-droite">
         <div class="carte im-scene" id="im-scene"></div>
         <div class="carte">
-          <div class="carte__tete"><span class="carte__titre">Gallery</span><span class="doux petit im-galerie-note" id="im-galerie-note"></span></div>
+          <div class="carte__tete"><span class="carte__titre" data-fr="Galerie">Gallery</span><span class="doux petit im-galerie-note" id="im-galerie-note"></span></div>
           <div class="im-galerie" id="im-galerie"></div>
-          <div><button class="btn btn--doux btn--petit" id="im-plus" type="button" hidden>Show more</button></div>
+          <div><button class="btn btn--doux btn--petit" id="im-plus" type="button" hidden data-fr="Voir plus">Show more</button></div>
         </div>
       </div>
     </div>
@@ -227,12 +230,12 @@
   <!-- ================================ Monitor ================================ -->
   <section class="vue vue--defile" id="vue-moniteur" role="tabpanel" aria-labelledby="onglet-moniteur" hidden>
     <div class="moniteur">
-      <div class="sous-onglets" id="sous-onglets" role="tablist" aria-label="Monitor sections">
-        <button class="sous-onglet" role="tab" type="button" id="so-apercu" data-sous="apercu" aria-controls="sv-apercu" aria-selected="true">Overview</button>
-        <button class="sous-onglet" role="tab" type="button" id="so-requetes" data-sous="requetes" aria-controls="sv-requetes" aria-selected="false">Requests</button>
-        <button class="sous-onglet" role="tab" type="button" id="so-creneaux" data-sous="creneaux" aria-controls="sv-creneaux" aria-selected="false">Slots</button>
-        <button class="sous-onglet" role="tab" type="button" id="so-materiel" data-sous="materiel" aria-controls="sv-materiel" aria-selected="false">Hardware</button>
-        <button class="sous-onglet" role="tab" type="button" id="so-journal" data-sous="journal" aria-controls="sv-journal" aria-selected="false">Logs</button>
+      <div class="sous-onglets" id="sous-onglets" role="tablist" aria-label="Monitor sections" data-fr-aria-label="Sections du moniteur">
+        <button class="sous-onglet" role="tab" type="button" id="so-apercu" data-sous="apercu" aria-controls="sv-apercu" aria-selected="true" data-fr="Vue d&#x27;ensemble">Overview</button>
+        <button class="sous-onglet" role="tab" type="button" id="so-requetes" data-sous="requetes" aria-controls="sv-requetes" aria-selected="false" data-fr="Requêtes">Requests</button>
+        <button class="sous-onglet" role="tab" type="button" id="so-creneaux" data-sous="creneaux" aria-controls="sv-creneaux" aria-selected="false" data-fr="Créneaux">Slots</button>
+        <button class="sous-onglet" role="tab" type="button" id="so-materiel" data-sous="materiel" aria-controls="sv-materiel" aria-selected="false" data-fr="Matériel">Hardware</button>
+        <button class="sous-onglet" role="tab" type="button" id="so-journal" data-sous="journal" aria-controls="sv-journal" aria-selected="false" data-fr="Journal">Logs</button>
       </div>
 
       <!-- Overview -->
@@ -240,15 +243,15 @@
         <div class="carte etat-carte">
           <div class="etat-carte__haut">
             <div class="etat-carte__titre">
-              <span class="carte__titre">Model status</span>
-              <span class="etat-carte__libelle" id="etat-libelle">Waiting for a question</span>
+              <span class="carte__titre" data-fr="État du modèle">Model status</span>
+              <span class="etat-carte__libelle" id="etat-libelle" data-fr="En attente d&#x27;une question">Waiting for a question</span>
             </div>
             <span class="badges" id="etat-badges">
-              <span class="badge" data-b="repos">Idle</span>
-              <span class="badge badge--lecture" data-b="lecture">Reading</span>
-              <span class="badge badge--reflexion" data-b="reflexion">Thinking</span>
-              <span class="badge badge--ecriture" data-b="ecriture">Writing</span>
-              <span class="badge badge--attente" data-b="attente">Waiting</span>
+              <span class="badge" data-b="repos" data-fr="Au repos">Idle</span>
+              <span class="badge badge--lecture" data-b="lecture" data-fr="Lecture">Reading</span>
+              <span class="badge badge--reflexion" data-b="reflexion" data-fr="Réflexion">Thinking</span>
+              <span class="badge badge--ecriture" data-b="ecriture" data-fr="Écriture">Writing</span>
+              <span class="badge badge--attente" data-b="attente" data-fr="En attente">Waiting</span>
             </span>
           </div>
           <div class="etat-carte__detail" id="etat-detail">&nbsp;</div>
@@ -258,7 +261,7 @@
         <div class="vitesses">
           <div class="carte vitesse-carte">
             <div class="carte__tete"><span class="carte__titre">Writing</span><span class="doux petit" id="vc-ecr-note"></span></div>
-            <div class="vitesse__chiffre"><span class="vitesse__valeur" id="vv-ecr">–</span><span class="vitesse__unite" id="vu-ecr">tokens/s</span></div>
+            <div class="vitesse__chiffre"><span class="vitesse__valeur" id="vv-ecr">–</span><span class="vitesse__unite" id="vu-ecr" data-fr="jetons/s">tokens/s</span></div>
             <div class="vitesse__sous" id="vs-ecr"></div>
             <div class="graphe" id="g-ecr"></div>
           </div>
@@ -274,7 +277,7 @@
 
         <div class="apercu__rang">
           <div class="carte contexte-carte">
-            <span class="carte__titre">Context</span>
+            <span class="carte__titre" data-fr="Contexte">Context</span>
             <div class="jauge-bloc">
               <svg class="jauge" viewBox="0 0 120 120" aria-hidden="true">
                 <circle class="jauge__piste" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round"
@@ -287,14 +290,14 @@
             <dl class="liste-faits" id="cache-faits"></dl>
           </div>
           <div class="carte derniere-carte">
-            <div class="carte__tete"><span class="carte__titre">Last response</span><span class="doux petit" id="derniere-quand"></span></div>
+            <div class="carte__tete"><span class="carte__titre" data-fr="Dernière réponse">Last response</span><span class="doux petit" id="derniere-quand"></span></div>
             <dl class="liste-faits" id="derniere-faits"></dl>
-            <div class="ligne-barre"><span>Where its experts ran</span><span class="doux" id="derniere-part-note"></span></div>
+            <div class="ligne-barre"><span data-fr="Où ses experts ont travaillé">Where its experts ran</span><span class="doux" id="derniere-part-note"></span></div>
             <div class="repartition" id="repartition" aria-hidden="true"></div>
             <div class="repartition-legende" id="repartition-legende"></div>
           </div>
           <div class="carte records-carte">
-            <div class="carte__tete"><span class="carte__titre">Records and totals</span><span class="doux petit" id="totaux-depuis"></span></div>
+            <div class="carte__tete"><span class="carte__titre" data-fr="Records et totaux">Records and totals</span><span class="doux petit" id="totaux-depuis"></span></div>
             <div class="records" id="records"></div>
             <dl class="liste-faits" id="totaux-faits"></dl>
           </div>
@@ -304,33 +307,33 @@
       <!-- Requests -->
       <div class="sous-vue" id="sv-requetes" role="tabpanel" aria-labelledby="so-requetes" hidden>
         <div class="carte">
-          <div class="carte__tete"><span class="carte__titre">Waiting for a slot</span><span class="doux petit" id="attente-nombre"></span></div>
+          <div class="carte__tete"><span class="carte__titre" data-fr="En attente d&#x27;un créneau">Waiting for a slot</span><span class="doux petit" id="attente-nombre"></span></div>
           <div class="file-attente" id="file-attente"></div>
         </div>
         <div class="carte requetes-carte">
-          <div class="carte__tete"><span class="carte__titre">Recent responses</span><span class="doux petit" id="requetes-nombre"></span></div>
+          <div class="carte__tete"><span class="carte__titre" data-fr="Réponses récentes">Recent responses</span><span class="doux petit" id="requetes-nombre"></span></div>
           <div class="table-defile">
             <table class="table table-requetes" id="table-requetes">
-              <thead><tr><th>Time</th><th class="c-num" title="The response's number since the server started">#</th><th class="c-creneau">Slot</th>
-                <th class="c-point">Endpoint</th><th>Finish</th>
-                <th class="num c-msg" title="Tokens of the message read by the model">Message</th>
-                <th class="num c-reut" title="Tokens reused from the cache: they were not read again">Reused</th><th class="num c-ecrit">Written</th>
-                <th class="num c-lec" title="Tokens read per second, for a message of at least 256 tokens (reused tokens excluded)">Reading</th>
-                <th class="num" title="Tokens written per second">Writing</th>
-                <th class="num c-pj" title="Time to the first written token">First token</th><th class="num c-duree">Duration</th></tr></thead>
-              <tbody id="requetes-corps"><tr><td colspan="12" class="doux">No responses yet</td></tr></tbody>
+              <thead><tr><th data-fr="Heure">Time</th><th class="c-num" title="The response's number since the server started" data-fr-title="Le numéro de la réponse depuis le départ du serveur">#</th><th class="c-creneau" data-fr="Créneau">Slot</th>
+                <th class="c-point" data-fr="Point d&#x27;entrée">Endpoint</th><th data-fr="Fin">Finish</th>
+                <th class="num c-msg" title="Tokens of the message read by the model" data-fr-title="Jetons du message lus par le modèle">Message</th>
+                <th class="num c-reut" title="Tokens reused from the cache: they were not read again" data-fr-title="Jetons réutilisés depuis le cache&nbsp;: ils n&#x27;ont pas été relus" data-fr="Réutilisés">Reused</th><th class="num c-ecrit" data-fr="Écrits">Written</th>
+                <th class="num c-lec" title="Tokens read per second, for a message of at least 256 tokens (reused tokens excluded)" data-fr-title="Jetons lus par seconde, pour un message d&#x27;au moins 256 jetons (jetons réutilisés exclus)">Reading</th>
+                <th class="num" title="Tokens written per second" data-fr-title="Jetons écrits par seconde">Writing</th>
+                <th class="num c-pj" title="Time to the first written token" data-fr-title="Délai jusqu&#x27;au premier jeton écrit" data-fr="Premier jeton">First token</th><th class="num c-duree" data-fr="Durée">Duration</th></tr></thead>
+              <tbody id="requetes-corps"><tr><td colspan="12" class="doux" data-fr="Pas encore de réponse">No responses yet</td></tr></tbody>
             </table>
           </div>
         </div>
         <div class="carte">
-          <div class="carte__tete"><span class="carte__titre">Tokens per response</span><span class="legende" id="jetons-legende"></span></div>
+          <div class="carte__tete"><span class="carte__titre" data-fr="Jetons par réponse">Tokens per response</span><span class="legende" id="jetons-legende"></span></div>
           <div class="colonnes" id="g-jetons"></div>
         </div>
       </div>
 
       <!-- Slots -->
       <div class="sous-vue" id="sv-creneaux" role="tabpanel" aria-labelledby="so-creneaux" hidden>
-        <div class="creneaux" id="creneaux"><div class="carte vide doux">Reading the slots…</div></div>
+        <div class="creneaux" id="creneaux"><div class="carte vide doux" data-fr="Lecture des créneaux…">Reading the slots…</div></div>
       </div>
 
       <!-- Hardware -->
@@ -344,22 +347,22 @@
       <div class="sous-vue" id="sv-journal" role="tabpanel" aria-labelledby="so-journal" hidden>
         <div class="carte journal-carte">
           <div class="journal__barre">
-            <div class="segments segments--petit" id="journal-filtre" role="radiogroup" aria-label="Lines shown">
-              <button type="button" role="radio" data-v="tout" aria-checked="true">All</button><button type="button" role="radio" data-v="alertes" aria-checked="false">Warnings and errors</button>
+            <div class="segments segments--petit" id="journal-filtre" role="radiogroup" aria-label="Lines shown" data-fr-aria-label="Lignes montrées">
+              <button type="button" role="radio" data-v="tout" aria-checked="true" data-fr="Tout">All</button><button type="button" role="radio" data-v="alertes" aria-checked="false" data-fr="Avertissements et erreurs">Warnings and errors</button>
             </div>
             <span class="doux petit" id="journal-nombre"></span>
             <span class="journal__espace"></span>
-            <div class="bascule-ligne bascule-ligne--petit"><span>Follow</span>
-              <button class="bascule" id="journal-suivre" type="button" role="switch" aria-checked="true" aria-label="Follow the newest lines"></button></div>
+            <div class="bascule-ligne bascule-ligne--petit"><span data-fr="Suivre">Follow</span>
+              <button class="bascule" id="journal-suivre" type="button" role="switch" aria-checked="true" aria-label="Follow the newest lines" data-fr-aria-label="Suivre les lignes les plus récentes"></button></div>
           </div>
-          <div class="journal" id="journal" role="log" aria-label="Server and engine log" tabindex="0"></div>
-          <button class="btn btn--doux btn--petit journal__dernier" id="journal-dernier" type="button" hidden>
+          <div class="journal" id="journal" role="log" aria-label="Server and engine log" data-fr-aria-label="Journal du serveur et du moteur" tabindex="0"></div>
+          <button class="btn btn--doux btn--petit journal__dernier" id="journal-dernier" type="button" hidden data-fr-texte="Aller aux plus récentes">
             <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-bas"/></svg>Jump to latest</button>
         </div>
       </div>
 
-      <p class="moniteur__pied doux petit"><span>Updated every second from the Lapilli server.</span>
-        <a href="dashboard" target="_blank" rel="noopener" class="lien-externe">Basalt's detailed dashboard<svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-externe"/></svg></a></p>
+      <p class="moniteur__pied doux petit"><span data-fr="Mis à jour chaque seconde depuis le serveur de Lapilli.">Updated every second from the Lapilli server.</span>
+        <a href="dashboard" target="_blank" rel="noopener" class="lien-externe" data-fr-texte="Le tableau de bord détaillé de Basalt">Basalt's detailed dashboard<svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-externe"/></svg></a></p>
     </div>
   </section>
 
@@ -376,9 +379,9 @@
 
       <div class="carte ex-carte-carte">
         <div class="carte__tete">
-          <span class="carte__titre">Expert map</span>
-          <div class="segments segments--petit" id="ex-mode" role="radiogroup" aria-label="What the colors show">
-            <button type="button" role="radio" data-v="vivant" aria-checked="true">Live</button><button type="button" role="radio" data-v="place" aria-checked="false">Placement</button><button type="button" role="radio" data-v="activite" aria-checked="false">Activity</button>
+          <span class="carte__titre" data-fr="Plan des experts">Expert map</span>
+          <div class="segments segments--petit" id="ex-mode" role="radiogroup" aria-label="What the colors show" data-fr-aria-label="Ce que montrent les couleurs">
+            <button type="button" role="radio" data-v="vivant" aria-checked="true" data-fr="En direct">Live</button><button type="button" role="radio" data-v="place" aria-checked="false" data-fr="Emplacement">Placement</button><button type="button" role="radio" data-v="activite" aria-checked="false" data-fr="Activité">Activity</button>
           </div>
         </div>
         <div class="ex-legende" id="ex-legende"></div>
@@ -388,35 +391,35 @@
 
       <div class="experts__rang">
         <div class="carte">
-          <div class="carte__tete"><span class="carte__titre">Lookups per second</span><span class="doux petit" id="ex-flux-note"></span></div>
+          <div class="carte__tete"><span class="carte__titre" data-fr="Consultations par seconde">Lookups per second</span><span class="doux petit" id="ex-flux-note"></span></div>
           <div class="legende" id="ex-flux-legende"></div>
           <div class="graphe" id="g-experts"></div>
         </div>
         <div class="carte">
-          <div class="carte__tete"><span class="carte__titre">Where the experts are kept</span><span class="doux petit" id="ex-occ-note"></span></div>
+          <div class="carte__tete"><span class="carte__titre" data-fr="Où les experts sont gardés">Where the experts are kept</span><span class="doux petit" id="ex-occ-note"></span></div>
           <div class="occupation" id="ex-occupation"></div>
         </div>
       </div>
 
       <div class="carte">
-        <div class="carte__tete"><span class="carte__titre">By layer</span><span class="doux petit" id="ex-couches-note"></span></div>
+        <div class="carte__tete"><span class="carte__titre" data-fr="Par couche">By layer</span><span class="doux petit" id="ex-couches-note"></span></div>
         <div class="legende" id="ex-couches-legende"></div>
         <div class="couches" id="ex-couches"></div>
       </div>
 
       <div class="experts__rang">
         <div class="carte">
-          <div class="carte__tete"><span class="carte__titre">Busiest experts</span><span class="doux petit" id="ex-top-note"></span></div>
+          <div class="carte__tete"><span class="carte__titre" data-fr="Experts les plus sollicités">Busiest experts</span><span class="doux petit" id="ex-top-note"></span></div>
           <div class="table-defile">
             <table class="table">
-              <thead><tr><th>Layer</th><th>Expert</th><th>Kept on</th><th class="num" title="Lookups per second, over the last second">Now</th>
-                <th class="num" title="Recent lookups, fading by 15% a second">Recent</th></tr></thead>
-              <tbody id="ex-top"><tr><td colspan="5" class="doux">No lookups yet</td></tr></tbody>
+              <thead><tr><th data-fr="Couche">Layer</th><th>Expert</th><th data-fr="Gardé sur">Kept on</th><th class="num" title="Lookups per second, over the last second" data-fr-title="Consultations par seconde, sur la dernière seconde" data-fr="Maintenant">Now</th>
+                <th class="num" title="Recent lookups, fading by 15% a second" data-fr-title="Consultations récentes, qui s&#x27;effacent de 15&nbsp;% par seconde" data-fr="Récent">Recent</th></tr></thead>
+              <tbody id="ex-top"><tr><td colspan="5" class="doux" data-fr="Pas encore de consultation">No lookups yet</td></tr></tbody>
             </table>
           </div>
         </div>
         <div class="carte ex-aide">
-          <span class="carte__titre">How to read this page</span>
+          <span class="carte__titre" data-fr="Comment lire cette page">How to read this page</span>
           <div class="ex-aide__corps" id="ex-aide"></div>
         </div>
       </div>
@@ -427,26 +430,26 @@
   <section class="vue vue--defile" id="vue-apropos" role="tabpanel" aria-labelledby="onglet-apropos" hidden>
     <div class="apropos">
       <div class="carte">
-        <span class="carte__titre">Model and engine</span>
+        <span class="carte__titre" data-fr="Modèle et moteur">Model and engine</span>
         <dl class="faits" id="faits-moteur"></dl>
       </div>
       <div class="carte" id="carte-reglages-moteur" hidden>
-        <span class="carte__titre">Engine settings</span>
-        <p class="doux">This server keeps them for this model, for everyone who uses it. Applying restarts the engine;
+        <span class="carte__titre" data-fr="Réglages du moteur">Engine settings</span>
+        <p class="doux" data-fr="Ce serveur les garde pour ce modèle, pour tous ceux qui s&#x27;en servent. Appliquer relance le moteur&#8239;; une réponse en cours d&#x27;écriture se termine d&#x27;abord.">This server keeps them for this model, for everyone who uses it. Applying restarts the engine;
           a response being written finishes first.</p>
         <div class="champ">
-          <label class="champ__libelle" for="m-contexte">Context length <output id="o-m-contexte"></output></label>
+          <label class="champ__libelle" for="m-contexte" data-fr-texte="Longueur du contexte">Context length <output id="o-m-contexte"></output></label>
           <select class="entree" id="m-contexte"></select>
           <span class="doux petit" id="m-contexte-note"></span>
         </div>
-        <div class="bascule-ligne"><span>Image input<br><span class="doux petit" id="m-vision-note"></span></span>
-          <button class="bascule" id="m-vision" type="button" role="switch" aria-checked="false" aria-label="Image input"></button></div>
+        <div class="bascule-ligne"><span data-fr-texte="Lecture des images">Image input<br><span class="doux petit" id="m-vision-note"></span></span>
+          <button class="bascule" id="m-vision" type="button" role="switch" aria-checked="false" aria-label="Image input" data-fr-aria-label="Lecture des images"></button></div>
         <div class="carte__pied">
-          <button class="btn btn--accent btn--petit" id="m-appliquer" type="button" disabled>Apply and restart</button>
+          <button class="btn btn--accent btn--petit" id="m-appliquer" type="button" disabled data-fr="Appliquer et relancer">Apply and restart</button>
           <div class="etat-moteur" id="m-etat-boite" hidden>
             <svg class="ic" id="m-etat-ic" hidden><use href="web/lapilli-icons.svg#i-succes"/></svg>
             <span class="petit" id="m-etat" role="status"></span>
-            <button class="btn btn--icone btn--mini" id="m-etat-fermer" type="button" aria-label="Dismiss" title="Close" hidden>
+            <button class="btn btn--icone btn--mini" id="m-etat-fermer" type="button" aria-label="Dismiss" data-fr-aria-label="Fermer" title="Close" data-fr-title="Fermer" hidden>
               <svg class="ic"><use href="web/lapilli-icons.svg#i-croix"/></svg></button>
           </div>
         </div>
@@ -456,23 +459,23 @@
         <dl class="faits" id="faits-machine"></dl>
       </div>
       <div class="carte">
-        <span class="carte__titre">Connect your tools</span>
-        <p class="doux">Any OpenAI- or Anthropic-compatible client works with these URLs.</p>
+        <span class="carte__titre" data-fr="Connecter tes outils">Connect your tools</span>
+        <p class="doux" data-fr="Tout client compatible avec OpenAI ou Anthropic marche avec ces adresses.">Any OpenAI- or Anthropic-compatible client works with these URLs.</p>
         <dl class="faits" id="faits-api"></dl>
       </div>
       <div class="carte">
-        <span class="carte__titre">Page settings</span>
-        <div class="bascule-ligne"><span>Dark theme</span>
-          <button class="bascule" id="bascule-sombre" type="button" role="switch" aria-checked="false" aria-label="Dark theme"></button></div>
+        <span class="carte__titre" data-fr="Réglages de la page">Page settings</span>
+        <div class="bascule-ligne"><span data-fr="Thème sombre">Dark theme</span>
+          <button class="bascule" id="bascule-sombre" type="button" role="switch" aria-checked="false" aria-label="Dark theme" data-fr-aria-label="Thème sombre"></button></div>
         <div class="champ" id="champ-cle" hidden>
-          <label class="champ__libelle" for="cle-api">API key <output>the server requires one</output></label>
-          <input class="entree" id="cle-api" type="password" autocomplete="off" placeholder="Paste the key here">
+          <label class="champ__libelle" for="cle-api" data-fr-texte="Clé d&#x27;API">API key <output data-fr="si le serveur en demande une">the server requires one</output></label>
+          <input class="entree" id="cle-api" type="password" autocomplete="off" placeholder="Paste the key here" data-fr-placeholder="Colle la clé ici">
         </div>
-        <p class="doux petit">Conversations, settings and the key stay in this browser.</p>
+        <p class="doux petit" data-fr="Les conversations, les réglages et la clé restent dans ce navigateur.">Conversations, settings and the key stay in this browser.</p>
       </div>
       <div class="carte">
-        <span class="carte__titre">Credits</span>
-        <p class="credits">Lapilli is a port of <a href="https://github.com/jesdga95/basalt" target="_blank" rel="noopener noreferrer">Basalt</a>
+        <span class="carte__titre" data-fr="Crédits">Credits</span>
+        <p class="credits" data-fr-html="Lapilli est un portage de &lt;a href=&quot;https://github.com/jesdga95/basalt&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Basalt&lt;/a&gt; (par jesdga95, licence MIT) pour les cartes NVIDIA V100 (Volta). Son interface suit l&#x27;esprit de celle de &lt;a href=&quot;https://github.com/Niko1221/Strata&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Strata&lt;/a&gt; (par Niko1221, licence MIT). Le texte est mis en forme par &lt;a href=&quot;https://github.com/markedjs/marked&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;marked&lt;/a&gt; (licence MIT)&#8239;; les images et les vidéos sont faites par &lt;a href=&quot;https://github.com/leejet/stable-diffusion.cpp&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;stable-diffusion.cpp&lt;/a&gt; (par leejet, licence MIT)&#8239;; la police est Geist (SIL Open Font License).">Lapilli is a port of <a href="https://github.com/jesdga95/basalt" target="_blank" rel="noopener noreferrer">Basalt</a>
           (by jesdga95, MIT license) to NVIDIA V100 (Volta) GPUs. Its interface follows the spirit of
           <a href="https://github.com/Niko1221/Strata" target="_blank" rel="noopener noreferrer">Strata</a>'s (by Niko1221, MIT license).
           Text is formatted by <a href="https://github.com/markedjs/marked" target="_blank" rel="noopener noreferrer">marked</a>
@@ -486,69 +489,69 @@
 
 <!-- ================================ Response settings ================================ -->
 <aside class="tiroir" id="tiroir" data-ouvert="false" aria-label="Response settings" aria-hidden="true">
-  <div class="tiroir__tete"><span class="carte__titre">Response settings</span>
-    <button class="btn btn--icone" id="tiroir-fermer" type="button" aria-label="Close settings" title="Close">
+  <div class="tiroir__tete"><span class="carte__titre" data-fr="Réglages des réponses">Response settings</span>
+    <button class="btn btn--icone" id="tiroir-fermer" type="button" aria-label="Close settings" data-fr-aria-label="Fermer les réglages" title="Close">
       <svg class="ic"><use href="web/lapilli-icons.svg#i-croix"/></svg></button></div>
   <div class="tiroir__corps">
     <div class="champ">
-      <span class="champ__libelle" id="lib-reflexion">Thinking <output id="o-reflexion"></output></span>
+      <span class="champ__libelle" id="lib-reflexion" data-fr-texte="Réflexion">Thinking <output id="o-reflexion"></output></span>
       <div class="segments" id="r-reflexion" role="radiogroup" aria-labelledby="lib-reflexion">
-        <button type="button" role="radio" data-v="none">Off</button><button type="button" role="radio" data-v="low">Short</button>
-        <button type="button" role="radio" data-v="medium">Medium</button><button type="button" role="radio" data-v="high">Long</button>
+        <button type="button" role="radio" data-v="none" data-fr="Aucune">Off</button><button type="button" role="radio" data-v="low" data-fr="Courte">Short</button>
+        <button type="button" role="radio" data-v="medium" data-fr="Moyenne">Medium</button><button type="button" role="radio" data-v="high" data-fr="Longue">Long</button>
       </div>
     </div>
     <div class="champ">
-      <label class="champ__libelle" for="r-longueur">Maximum length <output>thinking included</output></label>
+      <label class="champ__libelle" for="r-longueur" data-fr-texte="Longueur maximale">Maximum length <output data-fr="réflexion comprise">thinking included</output></label>
       <select class="entree" id="r-longueur">
-        <option value="1024">1,024 tokens</option><option value="2048">2,048 tokens</option><option value="4096">4,096 tokens</option>
-        <option value="8192">8,192 tokens</option><option value="16384">16,384 tokens</option><option value="32768">32,768 tokens</option>
-        <option value="0">No limit</option>
+        <option value="1024" data-fr="1&#8239;024&nbsp;jetons">1,024 tokens</option><option value="2048" data-fr="2&#8239;048&nbsp;jetons">2,048 tokens</option><option value="4096" data-fr="4&#8239;096&nbsp;jetons">4,096 tokens</option>
+        <option value="8192" data-fr="8&#8239;192&nbsp;jetons">8,192 tokens</option><option value="16384" data-fr="16&#8239;384&nbsp;jetons">16,384 tokens</option><option value="32768" data-fr="32&#8239;768&nbsp;jetons">32,768 tokens</option>
+        <option value="0" data-fr="Sans limite">No limit</option>
       </select>
       <span class="doux petit" id="r-contexte" hidden></span>
     </div>
-    <div class="bascule-ligne"><span>Show thinking<br><span class="doux petit">open while it is being written</span></span>
-      <button class="bascule" id="r-montrer" type="button" role="switch" aria-checked="true" aria-label="Show thinking"></button></div>
+    <div class="bascule-ligne"><span data-fr-texte="Montrer la réflexion">Show thinking<br><span class="doux petit" data-fr="ouverte pendant qu&#x27;elle s&#x27;écrit">open while it is being written</span></span>
+      <button class="bascule" id="r-montrer" type="button" role="switch" aria-checked="true" aria-label="Show thinking" data-fr-aria-label="Montrer la réflexion"></button></div>
     <div class="champ" id="bloc-jauge">
-      <span class="champ__libelle">Context use <output id="o-jauge"></output></span>
+      <span class="champ__libelle" data-fr-texte="Contexte utilisé">Context use <output id="o-jauge"></output></span>
       <div class="jauge-barre" id="jauge-barre-boite"><i id="jauge-barre"></i></div>
       <span class="doux petit" id="jauge-note"></span>
-      <button class="btn btn--doux btn--petit" id="btn-compacter" type="button" disabled>
+      <button class="btn btn--doux btn--petit" id="btn-compacter" type="button" disabled data-fr-texte="Compacter la conversation">
         <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-compacter"/></svg>Compact conversation</button>
       <span class="doux petit" id="compacter-note"></span>
     </div>
     <details class="avance" id="r-compaction">
-      <summary><span>Context compaction</span><svg class="ic ic--p chevron"><use href="web/lapilli-icons.svg#i-chevron"/></svg></summary>
+      <summary><span data-fr="Compaction du contexte">Context compaction</span><svg class="ic ic--p chevron"><use href="web/lapilli-icons.svg#i-chevron"/></svg></summary>
       <div class="avance__corps">
-        <div class="bascule-ligne"><span>Compact context automatically<br><span class="doux petit">Before a message is sent, when the context
+        <div class="bascule-ligne"><span data-fr-texte="Compacter le contexte tout seul">Compact context automatically<br><span class="doux petit" data-fr="Avant l&#x27;envoi d&#x27;un message, quand le contexte atteint le seuil plus bas, ou laisse moins que la place gardée pour la prochaine réponse (plus bas). La réflexion des réponses d&#x27;avant part d&#x27;abord&#8239;; la conversation est résumée quand cela ne suffit pas.">Before a message is sent, when the context
           reaches the threshold below, or leaves less than the room kept for the next response (below). The thinking of
           earlier responses is left out first; the conversation is summarized when that is not enough.</span></span>
-          <button class="bascule" id="r-compaction-auto" type="button" role="switch" aria-checked="true" aria-label="Compact context automatically"></button></div>
-        <div class="bascule-ligne"><span>Continue a cut response automatically<br><span class="doux petit">When a response fills the context
+          <button class="bascule" id="r-compaction-auto" type="button" role="switch" aria-checked="true" aria-label="Compact context automatically" data-fr-aria-label="Compacter le contexte tout seul"></button></div>
+        <div class="bascule-ligne"><span data-fr-texte="Reprendre toute seule une réponse coupée">Continue a cut response automatically<br><span class="doux petit" data-fr="Quand une réponse remplit le contexte après avoir écrit du texte, sa réflexion est retirée et elle continue dans sa bulle, si cela libère de la place.">When a response fills the context
           after writing some text, its thinking is left out and it goes on in its bubble, when that frees room.</span></span>
-          <button class="bascule" id="r-suite-auto" type="button" role="switch" aria-checked="true" aria-label="Continue a cut response automatically"></button></div>
+          <button class="bascule" id="r-suite-auto" type="button" role="switch" aria-checked="true" aria-label="Continue a cut response automatically" data-fr-aria-label="Reprendre toute seule une réponse coupée"></button></div>
         <div class="champ">
-          <label class="champ__libelle" for="r-compaction-seuil">Automatic compaction threshold (%)</label>
+          <label class="champ__libelle" for="r-compaction-seuil" data-fr="Seuil de compaction automatique (%)">Automatic compaction threshold (%)</label>
           <input class="entree" id="r-compaction-seuil" type="number" min="1" max="100" step="1" inputmode="numeric">
         </div>
         <div class="champ">
-          <label class="champ__libelle" for="r-compaction-place">Room kept for the next response</label>
+          <label class="champ__libelle" for="r-compaction-place" data-fr="Place gardée pour la prochaine réponse">Room kept for the next response</label>
           <select class="entree" id="r-compaction-place">
-            <option value="reponse">Longest response, thinking included</option>
-            <option value="texte">Longest response, text only</option>
+            <option value="reponse" data-fr="Réponse la plus longue, réflexion comprise">Longest response, thinking included</option>
+            <option value="texte" data-fr="Réponse la plus longue, texte seul">Longest response, text only</option>
           </select>
-          <span class="doux petit">Thinking included: fewer cut responses, more summaries. Text only: the thinking adapts to the room
+          <span class="doux petit" data-fr="Réflexion comprise&nbsp;: moins de réponses coupées, plus de résumés. Texte seul&nbsp;: la réflexion s&#x27;adapte à la place qui reste, et la conversation n&#x27;est résumée que quand son texte ne tient plus.">Thinking included: fewer cut responses, more summaries. Text only: the thinking adapts to the room
             left, and the conversation is summarized only when its text no longer fits.</span>
         </div>
         <div class="champ">
-          <label class="champ__libelle" for="r-compaction-etapes">Compaction preserved steps</label>
+          <label class="champ__libelle" for="r-compaction-etapes" data-fr="Étapes gardées par la compaction">Compaction preserved steps</label>
           <input class="entree" id="r-compaction-etapes" type="number" min="0" max="100" step="1" inputmode="numeric">
-          <span class="doux petit">Last steps a compaction keeps as written after the summary, without their thinking, as far as they
+          <span class="doux petit" data-fr="Les dernières étapes qu&#x27;une compaction garde telles quelles après le résumé, sans leur réflexion, tant qu&#x27;elles tiennent dans la moitié du contexte. Une étape est un de tes messages, ou une réponse.">Last steps a compaction keeps as written after the summary, without their thinking, as far as they
             fit in half of the context. A step is a message of yours, or a response.</span>
         </div>
         <div class="champ">
-          <label class="champ__libelle" for="r-compaction-consigne">Compaction prompt</label>
+          <label class="champ__libelle" for="r-compaction-consigne" data-fr="Consigne de compaction">Compaction prompt</label>
           <textarea class="entree entree--zone" id="r-compaction-consigne" rows="6" spellcheck="false"></textarea>
-          <span class="doux petit">The instruction sent to the model when compacting a conversation.</span>
+          <span class="doux petit" data-fr="La consigne envoyée au modèle pour compacter une conversation.">The instruction sent to the model when compacting a conversation.</span>
         </div>
       </div>
     </details>
@@ -556,9 +559,9 @@
       <summary><span>Advanced settings</span><svg class="ic ic--p chevron"><use href="web/lapilli-icons.svg#i-chevron"/></svg></summary>
       <div class="avance__corps">
         <div class="champ">
-          <label class="champ__libelle" for="r-temperature">Temperature <output id="o-temperature"></output></label>
+          <label class="champ__libelle" for="r-temperature" data-fr-texte="Température">Temperature <output id="o-temperature"></output></label>
           <input class="curseur" type="range" id="r-temperature" min="0" max="2" step="0.05">
-          <span class="doux petit">0: always the most likely word (repeatable responses)</span>
+          <span class="doux petit" data-fr="0&nbsp;: toujours le mot le plus probable (des réponses qui se refont à l&#x27;identique)">0: always the most likely word (repeatable responses)</span>
         </div>
         <div class="champ">
           <label class="champ__libelle" for="r-topp">Top-p <output id="o-topp"></output></label>
@@ -578,7 +581,7 @@
     <div class="tiroir__pied">
       <button class="btn btn--doux" id="r-retablir" type="button">
         <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-regenerer"/></svg>Reset</button>
-      <span class="doux petit" id="r-note" role="status">Saved in this browser.</span>
+      <span class="doux petit" id="r-note" role="status" data-fr="Gardés dans ce navigateur.">Saved in this browser.</span>
     </div>
   </div>
 </aside>
@@ -591,11 +594,11 @@
       <svg class="ic"><use href="web/lapilli-icons.svg#i-croix"/></svg></button>
   </div>
   <div class="im-visionneuse__scene" id="iv-scene">
-    <button class="im-visionneuse__fleche im-visionneuse__fleche--g" id="iv-avant" type="button" title="Previous image" aria-label="Previous image">
+    <button class="im-visionneuse__fleche im-visionneuse__fleche--g" id="iv-avant" type="button" title="Previous image" data-fr-title="Image précédente" aria-label="Previous image">
       <svg class="ic"><use href="web/lapilli-icons.svg#i-chevron"/></svg></button>
     <img class="im-visionneuse__img" id="iv-img" alt="">
     <video class="im-visionneuse__img im-visionneuse__video" id="iv-video" controls loop playsinline preload="auto" hidden></video>
-    <button class="im-visionneuse__fleche im-visionneuse__fleche--d" id="iv-apres" type="button" title="Next image" aria-label="Next image">
+    <button class="im-visionneuse__fleche im-visionneuse__fleche--d" id="iv-apres" type="button" title="Next image" data-fr-title="Image suivante" aria-label="Next image">
       <svg class="ic"><use href="web/lapilli-icons.svg#i-chevron"/></svg></button>
   </div>
   <div class="im-visionneuse__legende">

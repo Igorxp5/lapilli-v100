@@ -8,7 +8,7 @@ const ICONES = "web/lapilli-icons.svg";
 const ic = (nom, cls = "ic") => `<svg class="${cls}" aria-hidden="true"><use href="${ICONES}#i-${nom}"/></svg>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const nf = (n, d = 0) => (n == null || !Number.isFinite(+n) ? "–"
-  : Number(n).toLocaleString("en-US", {maximumFractionDigits: d, minimumFractionDigits: d}));
+  : Number(n).toLocaleString(LOCALE, {maximumFractionDigits: d, minimumFractionDigits: d}));
 const go = (octets, d = 1) => (octets == null ? "–" : nf(octets / 1073741824, d));      // binary GB (GiB), as Windows shows them
 const kf = (n) => (n == null ? "–" : n >= 10000 ? `${nf(n / 1000)}k` : n >= 1000 ? `${nf(n / 1000, 1)}k` : nf(n));
 // a line of info: unbreakable pieces separated by a middle dot (the dot comes from the CSS, between two pieces)
@@ -38,7 +38,7 @@ function annonce(genre, titre, texte = "", ms = 4000, action = null) {
     actions.appendChild(b);
   }
   const x = document.createElement("button");
-  x.type = "button"; x.className = "btn btn--icone"; x.title = "Close"; x.setAttribute("aria-label", "Dismiss notification");
+  x.type = "button"; x.className = "btn btn--icone"; x.title = tr("Close", "Fermer"); x.setAttribute("aria-label", tr("Dismiss notification", "Fermer la notification"));
   x.innerHTML = ic("croix");
   x.onclick = () => el.remove();
   actions.appendChild(x);
@@ -60,30 +60,30 @@ async function copier(texte, bouton) {
     try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
     ta.remove();
   }
-  if (!ok) { annonce("erreur", "Could not copy", "The browser denied access to the clipboard.", 6000); return; }
+  if (!ok) { annonce("erreur", tr("Could not copy", "Impossible de copier"), tr("The browser denied access to the clipboard.", "Le navigateur a refusé l'accès au presse-papiers."), 6000); return; }
   const u = bouton && bouton.querySelector("use");
   if (u) { u.setAttribute("href", `${ICONES}#i-coche`); setTimeout(() => u.setAttribute("href", `${ICONES}#i-copier`), 1500); }
-  annonce("succes", "Copied to the clipboard", "", 1800);
+  annonce("succes", tr("Copied to the clipboard", "Copié dans le presse-papiers"), "", 1800);
 }
 
 // ------------------------------------------------------------------ times and days (a time alone does not say which day)
 const debutJour = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
-const heure = (t, secondes = false) => new Date(t).toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", ...(secondes ? {second: "2-digit"} : {})});
+const heure = (t, secondes = false) => new Date(t).toLocaleTimeString(LOCALE, {hour: "numeric", minute: "2-digit", ...(secondes ? {second: "2-digit"} : {})});
 function jourDe(t) {
   const j = Math.round((debutJour(Date.now()) - debutJour(t)) / 86400000);
-  if (j <= 0) return "Today";
-  if (j === 1) return "Yesterday";
+  if (j <= 0) return tr("Today", "Aujourd'hui");
+  if (j === 1) return tr("Yesterday", "Hier");
   const d = new Date(t);
-  return d.toLocaleDateString("en-US", {day: "numeric", month: "short", ...(d.getFullYear() !== new Date().getFullYear() ? {year: "numeric"} : {})});
+  return d.toLocaleDateString(LOCALE, {day: "numeric", month: "short", ...(d.getFullYear() !== new Date().getFullYear() ? {year: "numeric"} : {})});
 }
 function quand(t, secondes = false) {              // a past moment, with its day when it is not today
   const j = Math.round((debutJour(Date.now()) - debutJour(t)) / 86400000);
   const h = heure(t, secondes);
-  return j <= 0 ? h : j === 1 ? `yesterday ${h}` : `${new Date(t).toLocaleDateString("en-US", {day: "numeric", month: "short"})}, ${h}`;
+  return j <= 0 ? h : j === 1 ? tr(`yesterday ${h}`, `hier ${h}`) : `${new Date(t).toLocaleDateString(LOCALE, {day: "numeric", month: "short"})}, ${h}`;
 }
 function ilYa(t) {
   const s = Math.max(0, (Date.now() - t) / 1000);
-  return s < 45 ? "just now" : s < 3600 ? `${nf(Math.max(1, Math.round(s / 60)))} min ago` : s < 86400 ? `${nf(s / 3600, 0)} h ago` : quand(t);
+  return s < 45 ? tr("just now", "à l'instant") : s < 3600 ? tr(`${nf(Math.max(1, Math.round(s / 60)))} min ago`, `il y a ${nf(Math.max(1, Math.round(s / 60)))}\u00a0min`) : s < 86400 ? tr(`${nf(s / 3600, 0)} h ago`, `il y a ${nf(s / 3600, 0)}\u00a0h`) : quand(t);
 }
 
 // ------------------------------------------------------------------ theme and views
@@ -91,7 +91,7 @@ function poserTheme(t, garder) {
   document.documentElement.dataset.theme = t;
   if (garder) { try { localStorage.setItem("lapilli.theme", t); } catch (e) { /* private browsing: for this visit only */ } }
   $("ic-theme").setAttribute("href", `${ICONES}#i-${t === "dark" ? "soleil" : "lune"}`);
-  $("btn-theme").setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+  $("btn-theme").setAttribute("aria-label", t === "dark" ? tr("Switch to light theme", "Passer au thème clair") : tr("Switch to dark theme", "Passer au thème sombre"));
   $("bascule-sombre").setAttribute("aria-checked", String(t === "dark"));
 }
 const basculerTheme = () => poserTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true);
@@ -144,16 +144,16 @@ async function refus(r) {
     code = e.code || e.type || ""; message = e.message || e.detail || j.detail || "";
   } catch (e) { /* not JSON */ }
   const connus = {
-    401: "This server requires an API key: add it under About.",
-    403: "The server refuses requests coming from this page's address.",
-    503: "The engine is starting or restarting: try again in a moment.",
+    401: tr("This server requires an API key: add it under About.", "Ce serveur demande une clé d'API\u00a0: ajoute-la dans «\u00a0À propos\u00a0»."),
+    403: tr("The server refuses requests coming from this page's address.", "Le serveur refuse les requêtes qui viennent de l'adresse de cette page."),
+    503: tr("The engine is starting or restarting: try again in a moment.", "Le moteur démarre ou se relance\u00a0: réessaie dans un instant."),
   };
   let texte = connus[r.status] || "";
-  if (code === "context_length_exceeded" || /context/i.test(message) && r.status === 400) texte = "The message is too long for the model's context.";
-  if (code === "model_busy" || r.status === 409 && /busy/i.test(message)) texte = "The model is busy with another request.";
-  if (code === "not_thinking") texte = "Thinking has already finished.";
-  if (code === "unknown_request") texte = "The server no longer knows this response.";
-  const err = new Error(texte || `The server returned ${r.status}${message ? `: ${message}` : ""}.`);
+  if (code === "context_length_exceeded" || /context/i.test(message) && r.status === 400) texte = tr("The message is too long for the model's context.", "Le message est trop long pour le contexte du modèle.");
+  if (code === "model_busy" || r.status === 409 && /busy/i.test(message)) texte = tr("The model is busy with another request.", "Le modèle est occupé par une autre requête.");
+  if (code === "not_thinking") texte = tr("Thinking has already finished.", "La réflexion est déjà terminée.");
+  if (code === "unknown_request") texte = tr("The server no longer knows this response.", "Le serveur ne connaît plus cette réponse.");
+  const err = new Error(texte || tr(`The server returned ${r.status}${message ? `: ${message}` : ""}.`, `Le serveur a répondu ${r.status}${message ? `\u00a0: ${message}` : ""}.`));
   err.code = code; err.statut = r.status; err.detail = message;
   return err;
 }
@@ -168,9 +168,9 @@ async function lireSante() {
     chargerTiroir();   // the length steps follow this server's context
     $("champ-cle").hidden = !sante.api_key && !memoire.lire("cle", "");
     // the button says what the server can read
-    const joindre = sante.images ? "Attach a text file or an image (or drop them here, or paste a screenshot)" : "Attach a text file (or drop it here)";
+    const joindre = sante.images ? tr("Attach a text file or an image (or drop them here, or paste a screenshot)", "Joindre un fichier texte ou une image (ou les déposer ici, ou coller une capture d'écran)") : tr("Attach a text file (or drop it here)", "Joindre un fichier texte (ou le déposer ici)");
     $("btn-joindre").title = joindre;
-    $("btn-joindre").setAttribute("aria-label", sante.images ? "Attach a text file or an image" : "Attach a text file");
+    $("btn-joindre").setAttribute("aria-label", sante.images ? tr("Attach a text file or an image", "Joindre un fichier texte ou une image") : tr("Attach a text file", "Joindre un fichier texte"));
     mesurerGarde();    // whether this model keeps earlier thinking in its context
   } catch (e) {
     setTimeout(lireSante, 3000);
@@ -189,7 +189,7 @@ async function lireProps() {
 $("cle-api").value = memoire.lire("cle", "");
 $("cle-api").onchange = () => {
   memoire.ecrire("cle", $("cle-api").value.trim());
-  annonce("succes", "API key saved", "It stays in this browser.", 3000);
+  annonce("succes", tr("API key saved", "Clé d'API enregistrée"), tr("It stays in this browser.", "Elle reste dans ce navigateur."), 3000);
   relever();
   lireReglagesMoteur();
 };
@@ -209,7 +209,7 @@ async function lireReglagesMoteur() {
   try {
     r = await fetch("api/engine-settings", {cache: "no-store", headers: entetes()});
   } catch (e) {
-    lectureMoteur = "the server cannot be reached";
+    lectureMoteur = tr("the server cannot be reached", "le serveur est injoignable");
     dessinerReglagesMoteur();
     minuterieMoteur = setTimeout(lireReglagesMoteur, 3000);
     return;
@@ -229,7 +229,7 @@ async function lireReglagesMoteur() {
   try {
     reglagesMoteur = await r.json();
   } catch (e) {
-    lectureMoteur = "the server's answer could not be read";
+    lectureMoteur = tr("the server's answer could not be read", "la réponse du serveur est illisible");
     dessinerReglagesMoteur();
     minuterieMoteur = setTimeout(lireReglagesMoteur, 3000);
     return;
@@ -246,9 +246,9 @@ async function lireReglagesMoteur() {
       lireSante();                                 // the new context and image input: the length steps, the attach button
       relever();                                   // the pastille says it at the same time, not a second later
       if (vue !== "apropos") {                     // the card says it; on another tab a toast does
-        if (st.status === "ok") annonce("succes", "Engine restarted", `${resumeMoteur(st)}.`, 5000);
-        else if (st.status === "failed") annonce("erreur", "Engine settings not applied", st.restored === false
-          ? "The previous settings did not start either: see About." : "The engine is back on its previous settings.", 8000);
+        if (st.status === "ok") annonce("succes", tr("Engine restarted", "Moteur relancé"), `${resumeMoteur(st)}.`, 5000);
+        else if (st.status === "failed") annonce("erreur", tr("Engine settings not applied", "Réglages du moteur non appliqués"), st.restored === false
+          ? tr("The previous settings did not start either: see About.", "Les réglages d'avant n'ont pas démarré non plus\u00a0: regarde dans «\u00a0À propos\u00a0».") : tr("The engine is back on its previous settings.", "Le moteur est revenu à ses réglages d'avant."), 8000);
       }
     }
     dernierEtatMoteur = marque;
@@ -260,8 +260,8 @@ async function lireReglagesMoteur() {
 }
 function resumeMoteur(o) {
   const morceaux = [];
-  if (o.context) morceaux.push(`context ${nf(o.context)}\u00a0tokens`);
-  if (o.vision) morceaux.push(`image input ${o.vision}`);
+  if (o.context) morceaux.push(tr(`context ${nf(o.context)}\u00a0tokens`, `contexte de ${nf(o.context)}\u00a0jetons`));
+  if (o.vision) morceaux.push(tr(`image input ${o.vision}`, `lecture des images ${o.vision === "on" ? "activée" : o.vision === "off" ? "désactivée" : o.vision}`));
   const t = morceaux.join(", ");
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
@@ -283,7 +283,7 @@ function dessinerReglagesMoteur() {
     sel.replaceChildren(...choix.map((n) => {
       const o = document.createElement("option");
       o.value = String(n);
-      o.textContent = `${nf(n)} tokens${n === c.default ? " (default)" : ""}`;
+      o.textContent = tr(`${nf(n)} tokens${n === c.default ? " (default)" : ""}`, `${nf(n)}\u00a0jetons${n === c.default ? " (par défaut)" : ""}`);
       return o;
     }));
     sel.dataset.cle = cle;
@@ -291,41 +291,41 @@ function dessinerReglagesMoteur() {
   sel.value = String(voulu.context || "");
   const parLigne = c.source === "command line" || c.source === "slots";
   sel.disabled = parLigne || occupeM;
-  $("o-m-contexte").textContent = c.serving && c.serving !== c.value ? `serving ${nf(c.serving)}` : "";
-  if (c.source === "command line") phraseDrapeaux($("m-contexte-note"), "Set on the server's command line (", "--max-context", "): change it there.");
-  else if (c.source === "slots") phraseDrapeaux($("m-contexte-note"), "Several slots share the context (", "--parallel", "): set ", "--max-context", " on the command line.");
-  else $("m-contexte-note").textContent = `${c.model_max ? `The model reads up to ${nf(c.model_max)}\u00a0tokens. ` : ""}A longer context sets more memory aside when the engine starts.`;
+  $("o-m-contexte").textContent = c.serving && c.serving !== c.value ? tr(`serving ${nf(c.serving)}`, `en service\u00a0: ${nf(c.serving)}`) : "";
+  if (c.source === "command line") phraseDrapeaux($("m-contexte-note"), tr("Set on the server's command line (", "Ce réglage vient de la ligne de commande du serveur ("), "--max-context", tr("): change it there.", ")\u00a0: change-le là-bas."));
+  else if (c.source === "slots") phraseDrapeaux($("m-contexte-note"), tr("Several slots share the context (", "Plusieurs créneaux se partagent le contexte ("), "--parallel", tr("): set ", ")\u00a0: règle "), "--max-context", tr(" on the command line.", " sur la ligne de commande."));
+  else $("m-contexte-note").textContent = tr(`${c.model_max ? `The model reads up to ${nf(c.model_max)}\u00a0tokens. ` : ""}A longer context sets more memory aside when the engine starts.`, `${c.model_max ? `Le modèle lit jusqu'à ${nf(c.model_max)}\u00a0jetons. ` : ""}Un contexte plus long réserve plus de mémoire au démarrage du moteur.`);
   const bv = $("m-vision");
   bv.setAttribute("aria-checked", String(voulu.vision === "on"));
   bv.disabled = !v.available || v.source === "command line" || occupeM;
   // what is served now (the switch shows the choice, "Not applied yet." the difference); the encoder's size from the engine
   if (mesures && mesures.live && mesures.live.state !== "loading") hvConnu = +(mesures.engine || {}).host_vision_bytes || 0;
   const hv = hvConnu;                              // the last known while the engine loads (its facts are gone meanwhile)
-  const encodeur = `the encoder waits in RAM${hv ? ` (${go(hv)}\u00a0GB)` : ""} and uses a card only while it reads an image.`;
-  if (!v.available) $("m-vision-note").textContent = "This model file carries no image encoder.";
-  else if (v.source === "command line") phraseDrapeaux($("m-vision-note"), "Set on the server's command line (", "--vision", "): change it there.");
-  else $("m-vision-note").textContent = v.value === "on" ? `Images can be attached in the chat: ${encodeur}`
-    : `Images cannot be attached in the chat. Turned on, ${encodeur}`;
+  const encodeur = tr(`the encoder waits in RAM${hv ? ` (${go(hv)}\u00a0GB)` : ""} and uses a card only while it reads an image.`, `l'encodeur attend en RAM${hv ? ` (${go(hv)}\u00a0Go)` : ""} et n'utilise une carte que pendant qu'il lit une image.`);
+  if (!v.available) $("m-vision-note").textContent = tr("This model file carries no image encoder.", "Ce fichier de modèle n'a pas d'encodeur d'images.");
+  else if (v.source === "command line") phraseDrapeaux($("m-vision-note"), tr("Set on the server's command line (", "Ce réglage vient de la ligne de commande du serveur ("), "--vision", tr("): change it there.", ")\u00a0: change-le là-bas."));
+  else $("m-vision-note").textContent = v.value === "on" ? tr(`Images can be attached in the chat: ${encodeur}`, `Tu peux joindre des images dans la discussion\u00a0: ${encodeur}`)
+    : tr(`Images cannot be attached in the chat. Turned on, ${encodeur}`, `Tu ne peux pas joindre d'images dans la discussion. Une fois la lecture des images activée, ${encodeur}`);
   const change = (voulu.context !== c.value && !parLigne) || (voulu.vision !== v.value && v.available && v.source !== "command line");
   $("m-appliquer").disabled = !change || occupeM;
   // the state line: a reading problem, the change in progress, its result (closable), a refusal, or a choice not applied yet
   const marque = `${st.status}:${st.at || 0}`;
   let texte = "", fermable = false;
-  if (lectureMoteur) texte = `Cannot read the engine settings: ${lectureMoteur}. Trying again…`;
-  else if (st.status === "pending") texte = "Waiting for the current response to finish…";
+  if (lectureMoteur) texte = tr(`Cannot read the engine settings: ${lectureMoteur}. Trying again…`, `Impossible de lire les réglages du moteur\u00a0: ${lectureMoteur}. Nouvel essai…`);
+  else if (st.status === "pending") texte = tr("Waiting for the current response to finish…", "En attente de la fin de la réponse en cours…");
   else if (st.status === "applying") {
     const l = mesures && mesures.live;
     const pct = l && l.state === "loading" && l.load && l.load.percent != null ? l.load.percent : null;
-    texte = `Restarting the engine…${pct != null ? ` ${nf(pct)}%` : ""}`;
+    texte = tr(`Restarting the engine…${pct != null ? ` ${nf(pct)}%` : ""}`, `Relance du moteur…${pct != null ? ` ${nf(pct)}\u00a0%` : ""}`);
   } else if (refusMoteur) {
     texte = refusMoteur; fermable = true;
   } else if (marque === resultatMoteur && marque !== resultatFerme) {
     fermable = true;
-    if (st.status === "ok") texte = `Applied: ${resumeMoteur(st).toLowerCase()}${st.note ? `, but ${sansPoint(st.note)}` : ""}.`;
-    else texte = `Not applied: ${sansPoint(st.error) || "the engine did not start"}. ` + (st.restored === false
-      ? `The previous settings did not start either: ${sansPoint(st.restore_error) || "no reason given"}.`
-      : "The engine is back on its previous settings.");
-  } else if (change) texte = "Not applied yet.";
+    if (st.status === "ok") texte = tr(`Applied: ${resumeMoteur(st).toLowerCase()}${st.note ? `, but ${sansPoint(st.note)}` : ""}.`, `Appliqué\u00a0: ${resumeMoteur(st).toLowerCase()}${st.note ? `, mais ${sansPoint(st.note)}` : ""}.`);
+    else texte = tr(`Not applied: ${sansPoint(st.error) || "the engine did not start"}. `, `Non appliqué\u00a0: ${sansPoint(st.error) || "le moteur n'a pas démarré"}. `) + (st.restored === false
+      ? tr(`The previous settings did not start either: ${sansPoint(st.restore_error) || "no reason given"}.`, `Les réglages d'avant n'ont pas démarré non plus\u00a0: ${sansPoint(st.restore_error) || "aucune raison donnée"}.`)
+      : tr("The engine is back on its previous settings.", "Le moteur est revenu à ses réglages d'avant."));
+  } else if (change) texte = tr("Not applied yet.", "Pas encore appliqué.");
   const genre = !fermable ? "" : refusMoteur || st.status === "failed" ? "echec" : "ok";
   const boite = $("m-etat-boite");
   $("m-etat").textContent = texte;
@@ -378,7 +378,7 @@ $("m-appliquer").onclick = async () => {
     resultatFerme = "";
     relever();                                     // the pastille: waiting or loading at once
   } catch (e) {
-    refusMoteur = e.detail ? `Not applied: ${sansPoint(e.detail)}.` : e.message;
+    refusMoteur = e.detail ? tr(`Not applied: ${sansPoint(e.detail)}.`, `Non appliqué\u00a0: ${sansPoint(e.detail)}.`) : e.message;
   }
   lireReglagesMoteur();
 };
@@ -416,8 +416,8 @@ function montrerAvisPage() {
   if (!empreinteNeuve || empreinteNeuve === empreinteFermee || (avisPage && avisPage.isConnected)) return;
   if (enCours || compactage) return;              // shown once the response is done (montrerAvisPage at its end)
   const vue = empreinteNeuve;
-  avisPage = annonce("info", "This page was updated", "Reload to use the new version. Your conversations stay in this browser.", 0,
-                     {libelle: "Reload", faire: () => location.reload()});
+  avisPage = annonce("info", tr("This page was updated", "Cette page a été mise à jour"), tr("Reload to use the new version. Your conversations stay in this browser.", "Recharge la page pour avoir la nouvelle version. Tes conversations restent dans ce navigateur."), 0,
+                     {libelle: tr("Reload", "Recharger"), faire: () => location.reload()});
   // closed by its cross: it comes back only when the server gives yet another version
   avisPage.querySelector(".annonce__actions .btn--icone").addEventListener("click", () => { empreinteFermee = vue; });
 }
@@ -434,9 +434,9 @@ async function relever() {
     // the expert map's arrays only for the Experts tab (24,576 experts make hundreds of KB): a summary otherwise
     const r = await fetch(vue === "experts" ? "metrics?experts=full" : "metrics", {cache: "no-store", headers: entetes()});
     if (r.status === 401) {
-      poserPastille("horsligne", "API key required");
+      poserPastille("horsligne", tr("API key required", "Clé d'API requise"));
       $("champ-cle").hidden = false;
-      if (!cleAvertie) { cleAvertie = true; annonce("alerte", "API key required", "This server requires a key: add it under About.", 8000); }
+      if (!cleAvertie) { cleAvertie = true; annonce("alerte", tr("API key required", "Clé d'API requise"), tr("This server requires a key: add it under About.", "Ce serveur demande une clé\u00a0: ajoute-la dans «\u00a0À propos\u00a0»."), 8000); }
     } else if (!r.ok) {
       throw await refus(r);
     } else {
@@ -453,13 +453,13 @@ async function relever() {
       if (avant && !charge && (chargeait || (mesures.engine || {}).max_context !== (avant.engine || {}).max_context)) lireSante();
       // the card on About follows each reading: the load's percent, and the encoder's size once the engine is back
       if (reglagesMoteur && (vue === "apropos" || (reglagesMoteur.state || {}).status === "applying")) dessinerReglagesMoteur();
-      if (echecs >= 3) annonce("succes", "Server reachable again", "", 3000);
+      if (echecs >= 3) annonce("succes", tr("Server reachable again", "Serveur de nouveau joignable"), "", 3000);
       echecs = 0;
       dessinerMesures(mesures);
       if (enCours) dessinerJauge();                  // the gauge follows the response being written
     }
   } catch (e) {
-    if (++echecs === 3) { poserPastille("horsligne", "Server unreachable"); if (enCours) activite(); }
+    if (++echecs === 3) { poserPastille("horsligne", tr("Server unreachable", "Serveur injoignable")); if (enCours) activite(); }
   }
   releveEnVol = false;
   if (releverEncore) { releverEncore = false; relever(); return; }
@@ -470,8 +470,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) rele
 function poserPastille(etat, texte) {
   $("pastille").dataset.etat = etat;
   // its first word in a piece of its own that does not shrink: on a narrow header the rest gives way ("Thinking ·…"),
-  // never the word ("Thinki…"); the text stays whole for whoever reads it (textContent)
-  const el = $("pastille-texte"), t = String(texte), i = t.search(/[\s·]/);
+  // never the word ("Thinki…"); the text stays whole for whoever reads it (textContent). A no-break space joins two
+  // words into one ("Au repos" in French: never "Au…")
+  const el = $("pastille-texte"), t = String(texte), i = t.search(/[ ·]/);
   if (el.textContent === t) return;
   el.textContent = "";
   const mot = document.createElement("span");
@@ -508,19 +509,19 @@ function dessinerPastille(m) {
   const pct = (live.load || {}).percent;
   const lu = partLue(live);
   const textes = {
-    chargement: `Loading${pct != null ? ` · ${nf(pct)}%` : ""}`,
-    lecture: `Reading${lu != null ? ` · ${nf(lu * 100)}%` : ""}`,
-    reflexion: `Thinking${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`,
-    ecriture: `Writing${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`,
+    chargement: tr(`Loading${pct != null ? ` · ${nf(pct)}%` : ""}`, `Chargement${pct != null ? ` · ${nf(pct)}\u00a0%` : ""}`),
+    lecture: tr(`Reading${lu != null ? ` · ${nf(lu * 100)}%` : ""}`, `Lecture${lu != null ? ` · ${nf(lu * 100)}\u00a0%` : ""}`),
+    reflexion: tr(`Thinking${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`, `Réflexion${live.tok_s ? ` · ${nf(live.tok_s, 1)}\u00a0jetons/s` : ""}`),
+    ecriture: tr(`Writing${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`, `Écriture${live.tok_s ? ` · ${nf(live.tok_s, 1)}\u00a0jetons/s` : ""}`),
     attente: live.state === "unloaded" ? (m.images && m.images.server === "ready"
-      ? (m.images.loaded === "video" ? "Video model loaded" : "Image model loaded") : "Model unloaded")
-      : live.state === "asleep" ? "Asleep" : `Waiting · ${nf(live.queued)}`,
-    repos: "Idle",
+      ? (m.images.loaded === "video" ? tr("Video model loaded", "Modèle vidéo chargé") : tr("Image model loaded", "Modèle d'images chargé")) : tr("Model unloaded", "Modèle déchargé"))
+      : live.state === "asleep" ? tr("Asleep", "En\u00a0veille") : tr(`Waiting · ${nf(live.queued)}`, `En\u00a0attente · ${nf(live.queued)}`),
+    repos: tr("Idle", "Au\u00a0repos"),
   };
-  let t = textes[e] || "Idle";
-  if (live.queued > 0 && e !== "attente") t += ` · ${nf(live.queued)} waiting`;
+  let t = textes[e] || tr("Idle", "Au\u00a0repos");
+  if (live.queued > 0 && e !== "attente") t += tr(` · ${nf(live.queued)} waiting`, ` · ${nf(live.queued)} en attente`);
   const im = m.images, enAttente = im ? (im.job ? 1 : 0) + (im.queued || 0) : 0;   // images waiting for the GPUs
-  if (enAttente) t += ` · ${nf(enAttente)} ${enAttente > 1 ? "images" : "image"} waiting`;
+  if (enAttente) t += tr(` · ${nf(enAttente)} ${enAttente > 1 ? "images" : "image"} waiting`, ` · ${nf(enAttente)} ${enAttente > 1 ? "images" : "image"} en attente`);
   poserPastille(e, t);
 }
 
@@ -536,7 +537,7 @@ Imagier.init();
 
 function faits(el, lignes) {
   el.innerHTML = lignes.filter((l) => l[1] != null && l[1] !== "").map(([k, v, copie]) => `<dt>${esc(k)}</dt><dd>${copie
-    ? `<code>${esc(v)}</code><button type="button" class="btn btn--icone" data-copier="${esc(v)}" aria-label="Copy ${esc(k)}" title="Copy">${ic("copier")}</button>`
+    ? `<code>${esc(v)}</code><button type="button" class="btn btn--icone" data-copier="${esc(v)}" aria-label="${tr(`Copy ${esc(k)}`, `Copier\u00a0: ${esc(k)}`)}" title="${tr("Copy", "Copier")}">${ic("copier")}</button>`
     : esc(v)}</dd>`).join("");
 }
 function dessinerApropos(m) {
@@ -547,33 +548,33 @@ function dessinerApropos(m) {
   const surCartes = ti ? (ti.main.experts || 0) + (ti.peer.experts || 0) : eng.expert_slots;
   const octetsCartes = ti ? (ti.main.bytes || 0) + (ti.peer.bytes || 0) : (eng.expert_cache_mib || 0) * 1048576;
   const tousExperts = m.experts && m.experts.layers ? m.experts.layers * m.experts.per_layer : eng.expert_total;
-  const kv = {int8: "8-bit", q4_0: "4-bit", fp16: "16-bit", f16: "16-bit", bf16: "16-bit"}[eng.kv] || eng.kv;
+  const kv = {int8: tr("8-bit", "8\u00a0bits"), q4_0: tr("4-bit", "4\u00a0bits"), fp16: tr("16-bit", "16\u00a0bits"), f16: tr("16-bit", "16\u00a0bits"), bf16: tr("16-bit", "16\u00a0bits")}[eng.kv] || eng.kv;
   // while the engine loads (a restart from Engine settings), /metrics no longer has its facts: the last known stay
   // until it is back, so the cards below do not jump up 63 px and back down (measured at 1280 px)
   const chargeA = m.live && m.live.state === "loading" && $("faits-moteur").childElementCount > 0;
   if (!chargeA) faits($("faits-moteur"), [
-    ["Model", `${eng.model || sante.model}${eng.quant ? ` · ${eng.quant}` : ""}`],
-    ["Engine", `Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, based on Basalt ${eng.version || eng.engine || ""}`.trim()],
-    ["Context", eng.max_context ? `${nf(eng.max_context)} tokens` : null],
-    ["Images", sante.images ? "supported (vision on)" : "no (vision off)"],
-    ["Context memory", kv ? `${kv}, ${eng.kv_resident ? `${nf(eng.kv_resident)} positions per layer on the GPUs, the rest in RAM` : "all on the GPUs"}` : null],
-    ["Experts on the GPUs", surCartes ? `${nf(surCartes)}${tousExperts ? ` of ${nf(tousExperts)}` : ""} (${go(octetsCartes)} GB)` : null],
-    ["MTP drafts", eng.spec ? "enabled" : null],
+    [tr("Model", "Modèle"), `${eng.model || sante.model}${eng.quant ? ` · ${eng.quant}` : ""}`],
+    [tr("Engine", "Moteur"), tr(`Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, based on Basalt ${eng.version || eng.engine || ""}`, `Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, basé sur Basalt ${eng.version || eng.engine || ""}`).trim()],
+    [tr("Context", "Contexte"), eng.max_context ? tr(`${nf(eng.max_context)} tokens`, `${nf(eng.max_context)}\u00a0jetons`) : null],
+    ["Images", sante.images ? tr("supported (vision on)", "prises en charge (vision activée)") : tr("no (vision off)", "non (vision désactivée)")],
+    [tr("Context memory", "Mémoire du contexte"), kv ? tr(`${kv}, ${eng.kv_resident ? `${nf(eng.kv_resident)} positions per layer on the GPUs, the rest in RAM` : "all on the GPUs"}`, `${kv}, ${eng.kv_resident ? `${nf(eng.kv_resident)} positions par couche sur les cartes, le reste en RAM` : "tout sur les cartes"}`) : null],
+    [tr("Experts on the GPUs", "Experts sur les cartes"), surCartes ? tr(`${nf(surCartes)}${tousExperts ? ` of ${nf(tousExperts)}` : ""} (${go(octetsCartes)} GB)`, `${nf(surCartes)}${tousExperts ? ` sur ${nf(tousExperts)}` : ""} (${go(octetsCartes)}\u00a0Go)`) : null],
+    [tr("MTP drafts", "Brouillons MTP"), eng.spec ? tr("enabled", "activés") : null],
   ]);
   const cartes = (st.gpus || []).map((g) => g.name).filter(Boolean);
   const memes = cartes.length > 1 && cartes.every((n) => n === cartes[0]);
   faits($("faits-machine"), [
-    ["GPUs", cartes.length ? (memes ? `${cartes.length} × ${cartes[0]}` : cartes.join(", ")) : null],
-    ["PCIe links", (hw.gpus || []).length ? (hw.gpus || []).map((g) => `GPU ${g.index}: PCIe ${g.pcie_gen_max || g.pcie_gen} x${g.pcie_width}`).join(" · ") : null],
-    ["Driver", st.driver ? `${st.driver}${st.cuda ? `, CUDA ${st.cuda}` : ""}` : null],
-    ["CPU", st.cpu_name ? `${nomProcesseur(st)}${st.cores ? `, ${nf(st.cores)} cores` : ""}${st.threads ? `, ${nf(st.threads)} threads` : ""}` : null],
-    ["RAM", hw.ram_total ? `${go(hw.ram_total)} GB` : null],
+    [tr("GPUs", "Cartes"), cartes.length ? (memes ? `${cartes.length} × ${cartes[0]}` : cartes.join(", ")) : null],
+    [tr("PCIe links", "Liens PCIe"), (hw.gpus || []).length ? (hw.gpus || []).map((g) => tr(`GPU ${g.index}: PCIe ${g.pcie_gen_max || g.pcie_gen} x${g.pcie_width}`, `Carte ${g.index}\u00a0: PCIe ${g.pcie_gen_max || g.pcie_gen} x${g.pcie_width}`)).join(" · ") : null],
+    [tr("Driver", "Pilote"), st.driver ? `${st.driver}${st.cuda ? `, CUDA ${st.cuda}` : ""}` : null],
+    [tr("CPU", "Processeur"), st.cpu_name ? tr(`${nomProcesseur(st)}${st.cores ? `, ${nf(st.cores)} cores` : ""}${st.threads ? `, ${nf(st.threads)} threads` : ""}`, `${nomProcesseur(st)}${st.cores ? `, ${nf(st.cores)}\u00a0cœurs` : ""}${st.threads ? `, ${nf(st.threads)}\u00a0threads` : ""}`) : null],
+    ["RAM", hw.ram_total ? tr(`${go(hw.ram_total)} GB`, `${go(hw.ram_total)}\u00a0Go`) : null],
   ]);
   const base = location.origin;
   faits($("faits-api"), [
-    ["OpenAI URL", `${base}/v1`, true],
-    ["Anthropic URL", base, true],
-    ["Model name", eng.model || sante.model, true],
+    [tr("OpenAI URL", "Adresse OpenAI"), `${base}/v1`, true],
+    [tr("Anthropic URL", "Adresse Anthropic"), base, true],
+    [tr("Model name", "Nom du modèle"), eng.model || sante.model, true],
   ]);
 }
 document.addEventListener("click", (e) => {
@@ -611,7 +612,7 @@ function preparerMarked() {
       code(t) {
         const langue = String(t.lang || "").trim().split(/\s+/)[0] || "text";
         return `<div class="code-bloc"><div class="code-bloc__tete"><span>${esc(langue)}</span>` +
-          `<button type="button" class="btn btn--icone" data-copier-code aria-label="Copy code" title="Copy code">${ic("copier")}</button></div>` +
+          `<button type="button" class="btn btn--icone" data-copier-code aria-label="${tr("Copy code", "Copier le code")}" title="${tr("Copy code", "Copier le code")}">${ic("copier")}</button></div>` +
           `<pre><code>${t.escaped ? t.text || "" : esc(t.text || "")}</code></pre></div>\n`;
       },
       link(t) {
@@ -682,19 +683,19 @@ function garderConvs() {
   let retirees = 0, imagesRetirees = 0;
   while (!memoire.ecrire("conversations", convs)) {
     if (allegerImages()) { imagesRetirees++; continue; }
-    if (convs.length <= 1) { annonce("alerte", "Browser storage full", "This conversation will not be kept after the page is closed.", 8000); break; }
+    if (convs.length <= 1) { annonce("alerte", tr("Browser storage full", "Stockage du navigateur plein"), tr("This conversation will not be kept after the page is closed.", "Cette conversation ne sera pas gardée une fois la page fermée."), 8000); break; }
     convs.pop(); retirees++;
   }
-  if (retirees && !averti) { averti = true; annonce("alerte", "Made room in the browser", `Oldest conversations removed: ${nf(retirees)}.`, 8000); }
+  if (retirees && !averti) { averti = true; annonce("alerte", tr("Made room in the browser", "Place libérée dans le navigateur"), tr(`Oldest conversations removed: ${nf(retirees)}.`, `Conversations les plus anciennes retirées\u00a0: ${nf(retirees)}.`), 8000); }
   if (imagesRetirees && !avertiImages) {
     avertiImages = true;
-    annonce("alerte", "Images removed from the browser", `${imagesRetirees > 1 ? `The ${nf(imagesRetirees)} oldest images are no longer kept` : "The oldest image is no longer kept"}; their conversations remain.`, 8000);
+    annonce("alerte", tr("Images removed from the browser", "Images retirées du navigateur"), tr(`${imagesRetirees > 1 ? `The ${nf(imagesRetirees)} oldest images are no longer kept` : "The oldest image is no longer kept"}; their conversations remain.`, imagesRetirees > 1 ? `Les ${nf(imagesRetirees)} images les plus anciennes ne sont plus gardées\u202f; leurs conversations restent.` : "L'image la plus ancienne n'est plus gardée\u202f; sa conversation reste."), 8000);
   }
   memoire.ecrire("courante", courante);
 }
 function dessinerConvs() {
   const liste = $("convs-liste");
-  if (!convs.length) { liste.innerHTML = `<div class="convs__vide">No conversations yet.</div>`; return; }
+  if (!convs.length) { liste.innerHTML = `<div class="convs__vide">${tr("No conversations yet.", "Pas encore de conversation.")}</div>`; return; }
   let h = "", avant = null;
   for (const c of convs) {
     const j = jourDe(c.modifie);
@@ -702,7 +703,7 @@ function dessinerConvs() {
     h += `<div class="conv${c.id === courante ? " conv--active" : ""}" data-id="${esc(c.id)}">` +
       `<button type="button" class="conv__ouvrir" data-ouvrir="${esc(c.id)}" title="${esc(c.titre)}"${c.id === courante ? ' aria-current="true"' : ""}>` +
       `<span class="conv__titre">${esc(c.titre)}</span><span class="conv__heure">${esc(heure(c.modifie))}</span></button>` +
-      `<button type="button" class="conv__suppr" data-suppr="${esc(c.id)}" title="Delete conversation" aria-label="Delete conversation: ${esc(c.titre)}">${ic("corbeille", "ic ic--p")}</button></div>`;
+      `<button type="button" class="conv__suppr" data-suppr="${esc(c.id)}" title="${tr("Delete conversation", "Supprimer la conversation")}" aria-label="${tr(`Delete conversation: ${esc(c.titre)}`, `Supprimer la conversation\u00a0: ${esc(c.titre)}`)}">${ic("corbeille", "ic ic--p")}</button></div>`;
   }
   liste.innerHTML = h;
 }
@@ -713,7 +714,7 @@ $("convs-liste").addEventListener("click", (e) => {
   if (o) choisirConv(o.dataset.ouvrir);
 });
 function choisirConv(id) {
-  if (enCours) { annonce("alerte", "Lapilli is still writing", "Stop the response before switching conversations.", 4000); return; }
+  if (enCours) { annonce("alerte", tr("Lapilli is still writing", "Lapilli écrit encore"), tr("Stop the response before switching conversations.", "Arrête la réponse avant de changer de conversation."), 4000); return; }
   courante = id;
   memoire.ecrire("courante", courante);
   dessinerConvs(); dessinerFil();
@@ -722,7 +723,7 @@ function choisirConv(id) {
   if (!estTactile()) $("saisie").focus();
 }
 function nouvelleConv() {
-  if (enCours) { annonce("alerte", "Lapilli is still writing", "Stop the response before starting a new conversation.", 4000); return; }
+  if (enCours) { annonce("alerte", tr("Lapilli is still writing", "Lapilli écrit encore"), tr("Stop the response before starting a new conversation.", "Arrête la réponse avant de commencer une nouvelle conversation."), 4000); return; }
   courante = null;
   memoire.ecrire("courante", null);
   pieces = []; dessinerPieces();
@@ -731,7 +732,7 @@ function nouvelleConv() {
   $("saisie").focus();
 }
 function supprimerConv(id) {
-  if (enCours && enCours.c.id === id) { annonce("alerte", "Lapilli is still writing", "Stop the response before deleting this conversation.", 4000); return; }
+  if (enCours && enCours.c.id === id) { annonce("alerte", tr("Lapilli is still writing", "Lapilli écrit encore"), tr("Stop the response before deleting this conversation.", "Arrête la réponse avant de supprimer cette conversation."), 4000); return; }
   const i = convs.findIndex((c) => c.id === id);
   if (i < 0) return;
   const [retiree] = convs.splice(i, 1);
@@ -739,7 +740,7 @@ function supprimerConv(id) {
   if (etaitCourante) courante = null;
   garderConvs(); dessinerConvs();
   if (etaitCourante) dessinerFil();
-  annonce("info", "Conversation deleted", retiree.titre, 7000, {libelle: "Undo", faire: () => {
+  annonce("info", tr("Conversation deleted", "Conversation supprimée"), retiree.titre, 7000, {libelle: tr("Undo", "Annuler"), faire: () => {
     convs.push(retiree);
     if (etaitCourante) courante = retiree.id;
     garderConvs(); dessinerConvs(); if (etaitCourante) dessinerFil();
@@ -777,8 +778,8 @@ const COMPACTION = {
   GABARIT: "This conversation was compacted. Summary of the earlier exchange:\n\n",
   CONSIGNE: "Summarize this conversation so it can seamlessly continue in a fresh context. Capture: the overall goal, key facts and decisions, the current state of any ongoing work (including code, file names, and data discussed), and what remains to be done. Write the summary as dense prose addressed to the assistant that will resume the conversation. Return ONLY the summary, nothing else.",
   CAR_PAR_JETON: 3,            // rough characters per token, to count a message before the server does
-  PLEIN: "The context is too full for a summary. Make it longer under About, or start a new conversation.",
-  CONVERSATION: "The conversation no longer fits in the model's context. Make it longer under About, or start a new conversation.",
+  PLEIN: tr("The context is too full for a summary. Make it longer under About, or start a new conversation.", "Le contexte est trop plein pour un résumé. Allonge-le dans «\u00a0À propos\u00a0», ou commence une nouvelle conversation."),
+  CONVERSATION: tr("The conversation no longer fits in the model's context. Make it longer under About, or start a new conversation.", "La conversation ne tient plus dans le contexte du modèle. Allonge-le dans «\u00a0À propos\u00a0», ou commence une nouvelle conversation."),
   // ours, for an engine whose main model keeps the thinking of earlier turns in its context: there a step can
   // weigh thousands of tokens, and the context fills with thinking before it fills with text
   PART_GARDEE: 0.5,            // the steps a compaction keeps as written weigh at most this share of the context: the
@@ -1069,7 +1070,7 @@ async function compacter(c, attente = null, plan = planCompaction(c, "manuel")) 
     const r = await fetch("v1/chat/completions", {method: "POST", headers: entetes(true), body: JSON.stringify(corps), signal: controleur.signal});
     if (!r.ok) throw await refus(r);
     await lireFlux(r, (j) => {
-      if (j.error) throw new Error(j.error.message || "The engine reported an error.");
+      if (j.error) throw new Error(j.error.message || tr("The engine reported an error.", "Le moteur a signalé une erreur."));
       if (j.usage) usage = j.usage;
       const ch = (j.choices && j.choices[0]) || {};
       if (ch.finish_reason) fin = ch.finish_reason;
@@ -1078,7 +1079,7 @@ async function compacter(c, attente = null, plan = planCompaction(c, "manuel")) 
       if (d.content) { noeud.texte += d.content; compactage.phase = "ecriture"; }
     });
     if (fin === "length") throw new Error(COMPACTION.PLEIN);   // a summary the limit cut is no summary
-    if (!noeud.texte.trim()) throw new Error("The model returned no summary.");
+    if (!noeud.texte.trim()) throw new Error(tr("The model returned no summary.", "Le modèle n'a renvoyé aucun résumé."));
   } catch (e) {
     if (e.name === "AbortError") arrete = true;
     // the server refused the summary request for lack of room: said with what to do about it
@@ -1113,7 +1114,7 @@ async function compacter(c, attente = null, plan = planCompaction(c, "manuel")) 
   occupe(false);
   c.modifie = Date.now();
   garderConvs(); dessinerConvs(); dessinerFil(); relever();
-  if (erreur) annonce("erreur", "Compaction failed", erreur, 9000);
+  if (erreur) annonce("erreur", tr("Compaction failed", "La compaction a échoué"), erreur, 9000);
   if (!attente) montrerAvisPage();                  // a newer page seen meanwhile (a waiting message: after its response)
   return arrete ? "arrete" : resume ? "ok" : "echec";
 }
@@ -1203,8 +1204,8 @@ function elementCompaction(m, i) {
   el.dataset.i = i;
   el.innerHTML = `<details class="compaction"><summary>${ic("compacter", "ic ic--p")}<span class="compaction__titre"></span>${ic("chevron", "ic ic--p chevron")}</summary>` +
     `<div class="compaction__corps"><div class="reponse md"></div><div class="msg__meta"><span class="meta-texte"></span><span class="meta-actions">` +
-    `<button type="button" class="btn btn--icone" data-copier-msg title="Copy summary" aria-label="Copy summary">${ic("copier")}</button>` +
-    `<button type="button" class="btn btn--icone" data-retirer-compaction title="Remove this compaction" aria-label="Remove this compaction">${ic("corbeille")}</button>` +
+    `<button type="button" class="btn btn--icone" data-copier-msg title="${tr("Copy summary", "Copier le résumé")}" aria-label="${tr("Copy summary", "Copier le résumé")}">${ic("copier")}</button>` +
+    `<button type="button" class="btn btn--icone" data-retirer-compaction title="${tr("Remove this compaction", "Retirer cette compaction")}" aria-label="${tr("Remove this compaction", "Retirer cette compaction")}">${ic("corbeille")}</button>` +
     `</span></div></div></details>`;
   elementsCompaction.set(m, el);
   majCompaction(m);
@@ -1222,23 +1223,23 @@ function majCompaction(m) {
   if (vivant) {
     const live = (mesures && mesures.live) || {};
     const lu = live.state === "reading" ? partLue(live) : null;
-    titre = ["Compacting conversation", compactage.phase === "ecriture" ? "writing the summary" : compactage.phase === "reflexion" ? "thinking"
-      : lu != null ? `reading ${nf(lu * 100)}%` : "reading"];
+    titre = [tr("Compacting conversation", "Compaction de la conversation"), compactage.phase === "ecriture" ? tr("writing the summary", "écriture du résumé") : compactage.phase === "reflexion" ? tr("thinking", "réflexion")
+      : lu != null ? tr(`reading ${nf(lu * 100)}%`, `lecture ${nf(lu * 100)}\u00a0%`) : tr("reading", "lecture")];
     if (m.texte && !det._ouvert) { det._ouvert = true; det.open = true; }      // the summary shows while it is written
   } else {
-    titre = [leger ? "Earlier thinking left out" : "Conversation compacted", m.avant != null && m.apres != null ? `${nf(m.avant)} → about ${nf(m.apres)} tokens`
-      : m.avant != null ? `from ${nf(m.avant)} tokens` : null];
+    titre = [leger ? tr("Earlier thinking left out", "Réflexion d'avant retirée") : tr("Conversation compacted", "Conversation compactée"), m.avant != null && m.apres != null ? tr(`${nf(m.avant)} → about ${nf(m.apres)} tokens`, `${nf(m.avant)} → environ ${nf(m.apres)}\u00a0jetons`)
+      : m.avant != null ? tr(`from ${nf(m.avant)} tokens`, `avant\u00a0: ${nf(m.avant)}\u00a0jetons`) : null];
   }
   const t = el.querySelector(".compaction__titre"), html = morceaux(titre);
   if (t._html !== html) { t._html = html; t.innerHTML = html; }
   const rep = el.querySelector(".reponse"), texte = leger ? "leger:" : m.texte;
   if (rep._texte !== texte) {
     rep._texte = texte;
-    rep.innerHTML = leger ? `<p>The thinking of the responses above is no longer sent to the model. Every message stays as written.</p>`
+    rep.innerHTML = leger ? `<p>${tr("The thinking of the responses above is no longer sent to the model. Every message stays as written.", "La réflexion des réponses ci-dessus n'est plus envoyée au modèle. Chaque message reste tel quel.")}</p>`
       : m.texte ? enHtml(m.texte) : "";
   }
-  const meta = leger ? [quand(m.temps)] : [m.ecrits != null ? `${nf(m.ecrits)} tokens` : null, m.duree != null ? `${nf(m.duree, 1)} s` : null,
-    m.gardes != null ? `${nf(m.gardes)} ${m.gardes === 1 ? "step" : "steps"} kept as written` : null, quand(m.temps)];
+  const meta = leger ? [quand(m.temps)] : [m.ecrits != null ? tr(`${nf(m.ecrits)} tokens`, `${nf(m.ecrits)}\u00a0jetons`) : null, m.duree != null ? tr(`${nf(m.duree, 1)} s`, `${nf(m.duree, 1)}\u00a0s`) : null,
+    m.gardes != null ? tr(`${nf(m.gardes)} ${m.gardes === 1 ? "step" : "steps"} kept as written`, `${nf(m.gardes)} ${m.gardes < 2 ? "étape gardée telle quelle" : "étapes gardées telles quelles"}`) : null, quand(m.temps)];
   el.querySelector(".meta-texte").innerHTML = vivant ? "" : morceaux(meta);
   el.querySelector(".meta-actions").hidden = vivant;
   el.querySelector("[data-copier-msg]").hidden = leger;
@@ -1249,7 +1250,7 @@ function retirerCompaction(i) {
   const [noeud] = c.messages.splice(i, 1);
   c.modifie = Date.now();
   garderConvs(); dessinerFil();
-  annonce("info", "Compaction removed", estAllege(noeud) ? "The model reads the earlier thinking again." : "The model reads the whole conversation again.", 7000, {libelle: "Undo", faire: () => {
+  annonce("info", tr("Compaction removed", "Compaction retirée"), estAllege(noeud) ? tr("The model reads the earlier thinking again.", "Le modèle relit la réflexion d'avant.") : tr("The model reads the whole conversation again.", "Le modèle relit toute la conversation."), 7000, {libelle: tr("Undo", "Annuler"), faire: () => {
     c.messages.splice(Math.min(i, c.messages.length), 0, noeud);
     c.modifie = Date.now();
     garderConvs(); dessinerFil();
@@ -1283,18 +1284,18 @@ function dessinerJauge() {
   const puce = $("btn-jauge");
   puce.hidden = !connu;
   puce.dataset.niveau = haut ? "haut" : "";
-  puce.title = connu ? `Context: ${environ ? "about " : ""}${nf(utilise)} of ${nf(total)} tokens` : "Context";
+  puce.title = connu ? tr(`Context: ${environ ? "about " : ""}${nf(utilise)} of ${nf(total)} tokens`, `Contexte\u00a0: ${environ ? "environ " : ""}${nf(utilise)} sur ${nf(total)}\u00a0jetons`) : tr("Context", "Contexte");
   $("jauge-arc").style.strokeDasharray = `${pct} 100`;
-  $("jauge-texte").textContent = `${connu && environ ? "~" : ""}${pct}%`;
-  $("o-jauge").textContent = connu ? `${environ ? "about " : ""}${nf(utilise)} / ${nf(total)} tokens` : "";
+  $("jauge-texte").textContent = tr(`${connu && environ ? "~" : ""}${pct}%`, `${connu && environ ? "~" : ""}${pct}\u00a0%`);
+  $("o-jauge").textContent = connu ? tr(`${environ ? "about " : ""}${nf(utilise)} / ${nf(total)} tokens`, `${environ ? "environ " : ""}${nf(utilise)} / ${nf(total)}\u00a0jetons`) : "";
   $("jauge-barre-boite").dataset.niveau = haut ? "haut" : "";
   $("jauge-barre").style.width = `${pct}%`;
-  $("jauge-note").innerHTML = connu ? morceaux([`${environ ? "about " : ""}${pct}% used`, `${nf(Math.max(0, total - utilise))} remaining`])
-    : esc(c && c.messages.length ? "Known after the next response." : "Known after the first response.");
+  $("jauge-note").innerHTML = connu ? morceaux([tr(`${environ ? "about " : ""}${pct}% used`, `${environ ? "environ " : ""}${pct}\u00a0% utilisés`), tr(`${nf(Math.max(0, total - utilise))} remaining`, `${nf(Math.max(0, total - utilise))} restants`)])
+    : esc(c && c.messages.length ? tr("Known after the next response.", "Connu après la prochaine réponse.") : tr("Known after the first response.", "Connu après la première réponse."));
   // the button, and under it what it would do now: said, not left to a tooltip on a greyed button
   const plan = planCompaction(c, "manuel");
-  const quoi = !plan ? "Nothing to compact yet." : plan.genre === "resume" ? "The model summarizes the conversation; the last steps stay as written."
-    : "Leaves out the thinking of earlier responses; every message stays as written.";
+  const quoi = !plan ? tr("Nothing to compact yet.", "Rien à compacter pour l'instant.") : plan.genre === "resume" ? tr("The model summarizes the conversation; the last steps stay as written.", "Le modèle résume la conversation\u202f; les dernières étapes restent telles quelles.")
+    : tr("Leaves out the thinking of earlier responses; every message stays as written.", "Retire la réflexion des réponses d'avant\u202f; chaque message reste tel quel.");
   $("btn-compacter").disabled = !plan || !!enCours || !!compactage;
   $("btn-compacter").title = quoi;
   $("compacter-note").textContent = quoi;
@@ -1338,8 +1339,8 @@ function elementMessage(m, i) {
       for (const i of m.images) {
         if (i.image) {
           const b = document.createElement("button");
-          b.type = "button"; b.className = "image-msg"; b.title = `${i.nom}: view full size`;
-          b.setAttribute("aria-label", `View image ${i.nom} full size`);
+          b.type = "button"; b.className = "image-msg"; b.title = tr(`${i.nom}: view full size`, `${i.nom}\u00a0: voir en grand`);
+          b.setAttribute("aria-label", tr(`View image ${i.nom} full size`, `Voir l'image ${i.nom} en grand`));
           const v = document.createElement("img");
           v.src = i.image; v.alt = i.nom;
           // its on-screen size, computed here (280 x 200 at most, proportions kept) so the frame fits tightly around it
@@ -1352,7 +1353,7 @@ function elementMessage(m, i) {
           const p = document.createElement("span");
           p.className = "piece piece--fixe";
           p.innerHTML = ic("fichier", "ic ic--p");
-          const n = document.createElement("span"); n.className = "piece__nom"; n.textContent = `${i.nom} (no longer kept)`; p.appendChild(n);
+          const n = document.createElement("span"); n.className = "piece__nom"; n.textContent = tr(`${i.nom} (no longer kept)`, `${i.nom} (n'est plus gardée)`); p.appendChild(n);
           w.appendChild(p);
         }
       }
@@ -1366,8 +1367,8 @@ function elementMessage(m, i) {
     }
     const meta = document.createElement("div");
     meta.className = "msg__meta";
-    meta.innerHTML = `<span class="meta-texte">${morceaux(["You", quand(m.temps)])}</span><span class="meta-actions">` +
-      `<button type="button" class="btn btn--icone" data-copier-msg title="Copy message" aria-label="Copy message">${ic("copier")}</button></span>`;
+    meta.innerHTML = `<span class="meta-texte">${morceaux([tr("You", "Toi"), quand(m.temps)])}</span><span class="meta-actions">` +
+      `<button type="button" class="btn btn--icone" data-copier-msg title="${tr("Copy message", "Copier le message")}" aria-label="${tr("Copy message", "Copier le message")}">${ic("copier")}</button></span>`;
     el.appendChild(meta);
     return el;
   }
@@ -1377,8 +1378,8 @@ function elementMessage(m, i) {
     `<div class="reflexion__corps"></div></details>` +
     `<div class="reponse md"></div><div class="outils" hidden></div><div class="activite" hidden></div><div class="fin" hidden></div>` +
     `<div class="msg__meta"><span class="meta-texte"></span><span class="meta-actions">` +
-    `<button type="button" class="btn btn--icone" data-copier-msg title="Copy response" aria-label="Copy response">${ic("copier")}</button>` +
-    `<button type="button" class="btn btn--icone" data-regenerer title="Regenerate response" aria-label="Regenerate response">${ic("regenerer")}</button>` +
+    `<button type="button" class="btn btn--icone" data-copier-msg title="${tr("Copy response", "Copier la réponse")}" aria-label="${tr("Copy response", "Copier la réponse")}">${ic("copier")}</button>` +
+    `<button type="button" class="btn btn--icone" data-regenerer title="${tr("Regenerate response", "Régénérer la réponse")}" aria-label="${tr("Regenerate response", "Régénérer la réponse")}">${ic("regenerer")}</button>` +
     `</span></div></div>`;
   elements.set(m, el);
   majLapilli(el, m, false);
@@ -1397,8 +1398,8 @@ function majReflexion(el, m, vivant) {
   const enTrain = vivant && !m.texte && !aDesOutils(m) && !m.erreur;   // a tool call ends the thinking
   det.dataset.vivant = enTrain ? "1" : "0";
   const s = enTrain && enCours && enCours.debutRefl ? (performance.now() - enCours.debutRefl) / 1000 : m.reflexionS;
-  el.querySelector(".reflexion__titre").textContent = enTrain ? `Thinking${s != null ? ` · ${nf(s, 0)} s` : ""}`
-    : m.reflexionS != null ? `Thought for ${nf(m.reflexionS, 1)} s` : "Thinking";
+  el.querySelector(".reflexion__titre").textContent = enTrain ? tr(`Thinking${s != null ? ` · ${nf(s, 0)} s` : ""}`, `Réflexion${s != null ? ` · ${nf(s, 0)}\u00a0s` : ""}`)
+    : m.reflexionS != null ? tr(`Thought for ${nf(m.reflexionS, 1)} s`, `A réfléchi pendant ${nf(m.reflexionS, 1)}\u00a0s`) : tr("Thinking", "Réflexion");
   const corps = el.querySelector(".reflexion__corps");
   if (det.open) {
     const enBas = corps.scrollHeight - corps.scrollTop - corps.clientHeight < 40;
@@ -1435,7 +1436,7 @@ function majLapilli(el, m, vivant) {
       if (dernier) dernier.classList.add("curseur-ecriture"); else rep.classList.add("curseur-ecriture");
     }
     if (!m.texte && !m.erreur) {
-      rep.innerHTML = `<p class="doux">${m.arretee ? "Stopped before writing a response." : !m.meta ? "Response interrupted: the page was reloaded while it was being written." : "No written response."}</p>`;
+      rep.innerHTML = `<p class="doux">${m.arretee ? tr("Stopped before writing a response.", "Arrêté avant d'écrire une réponse.") : !m.meta ? tr("Response interrupted: the page was reloaded while it was being written.", "Réponse interrompue\u00a0: la page a été rechargée pendant son écriture.") : tr("No written response.", "Aucune réponse écrite.")}</p>`;
     }
   }
   const fin = el.querySelector(".fin");
@@ -1443,7 +1444,7 @@ function majLapilli(el, m, vivant) {
   // a notice's buttons as one group: they go to the next line together, on the right
   const actions = (b) => (b ? `<span class="fin-note__actions">${b}</span>` : "");
   if (!vivant && outils) {                           // the page has no tools
-    notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("info", "ic ic--p")}<span>${m.outils.length > 1 ? "The model wanted to use tools." : "The model wanted to use a tool."} This page has none: nothing was run.</span></span></div>`);
+    notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("info", "ic ic--p")}<span>${tr(`${m.outils.length > 1 ? "The model wanted to use tools." : "The model wanted to use a tool."} This page has none: nothing was run.`, `${m.outils.length > 1 ? "Le modèle voulait utiliser des outils." : "Le modèle voulait utiliser un outil."} Cette page n'en a aucun\u00a0: rien n'a été exécuté.`)}</span></span></div>`);
   }
   if (!vivant && m.fin === "length") {
     // the length the response asked for, or the end of the context: with no length, or fewer tokens than the
@@ -1462,26 +1463,26 @@ function majLapilli(el, m, vivant) {
       const suite = enDernier ? planSuite(conv, m) : null;
       const plan = !suite && avant ? planReessai(conv, avant, m) : null;
       const plusLong = enDernier && !plan && contextePlusLong(), pensif = enDernier && !plan && penseDe(m) * 2 > (m.ecrits || 0);
-      const lien = `<a href="#apropos" data-vers-moteur>About</a>`;
-      const pense = pensif ? (m.pense != null ? `, ${nf(m.pense)} of them for its thinking` : ", most of them for its thinking") : "";
-      const conseil = pensif ? ` Choose a shorter thinking${plusLong ? `, or make the context longer under ${lien}` : ""}.` : plusLong ? ` Make it longer under ${lien}.` : "";
-      notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("alerte", "ic ic--p")}<span>The response filled the model's context${ctx ? ` (${nf(ctx)}\u00a0tokens)` : ""}${pense}.${conseil}</span></span>` +
-        actions((suite ? `<button type="button" class="btn btn--doux" data-compacter-poursuivre>Compact and continue</button>`
-          : plan ? `<button type="button" class="btn btn--doux" data-compacter-reessayer>Compact and try again</button>` : "") +
-          (pensif ? `<button type="button" class="btn btn--doux" data-ouvrir-reglages>Settings</button>` : "")) + `</div>`);
+      const lien = `<a href="#apropos" data-vers-moteur>${tr("About", "À propos")}</a>`;
+      const pense = pensif ? (m.pense != null ? tr(`, ${nf(m.pense)} of them for its thinking`, `, dont ${nf(m.pense)} pour sa réflexion`) : tr(", most of them for its thinking", ", la plupart pour sa réflexion")) : "";
+      const conseil = pensif ? tr(` Choose a shorter thinking${plusLong ? `, or make the context longer under ${lien}` : ""}.`, ` Choisis une réflexion plus courte${plusLong ? `, ou allonge le contexte dans l'onglet ${lien}` : ""}.`) : plusLong ? tr(` Make it longer under ${lien}.`, ` Allonge-le dans l'onglet ${lien}.`) : "";
+      notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("alerte", "ic ic--p")}<span>${tr(`The response filled the model's context${ctx ? ` (${nf(ctx)}\u00a0tokens)` : ""}`, `La réponse a rempli le contexte du modèle${ctx ? ` (${nf(ctx)}\u00a0jetons)` : ""}`)}${pense}.${conseil}</span></span>` +
+        actions((suite ? `<button type="button" class="btn btn--doux" data-compacter-poursuivre>${tr("Compact and continue", "Compacter et reprendre")}</button>`
+          : plan ? `<button type="button" class="btn btn--doux" data-compacter-reessayer>${tr("Compact and try again", "Compacter et réessayer")}</button>` : "") +
+          (pensif ? `<button type="button" class="btn btn--doux" data-ouvrir-reglages>${tr("Settings", "Réglages")}</button>` : "")) + `</div>`);
     } else {
       const conv2 = convCourante(), place = (+sante.max_context || 0) - (m.lus || 0) - (m.ecritsDernier ?? m.ecrits ?? 0);
       const encore = conv2 && continuable(conv2, m) && place > Math.min(1024, (+sante.max_context || 0) / 8);
-      notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("alerte", "ic ic--p")}<span>The response reached the maximum length (${nf(m.limite)}\u00a0tokens).</span></span>` +
-        actions((encore ? `<button type="button" class="btn btn--doux" data-poursuivre>Continue</button>` : "") +
-          `<button type="button" class="btn btn--doux" data-ouvrir-reglages>Settings</button>`) + `</div>`);
+      notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("alerte", "ic ic--p")}<span>${tr(`The response reached the maximum length (${nf(m.limite)}\u00a0tokens).`, `La réponse a atteint la longueur maximale (${nf(m.limite)}\u00a0jetons).`)}</span></span>` +
+        actions((encore ? `<button type="button" class="btn btn--doux" data-poursuivre>${tr("Continue", "Reprendre")}</button>` : "") +
+          `<button type="button" class="btn btn--doux" data-ouvrir-reglages>${tr("Settings", "Réglages")}</button>`) + `</div>`);
     }
   }
   const notesHtml = notes.join("");
   if (fin._notes !== notesHtml) { fin._notes = notesHtml; fin.innerHTML = notesHtml; }
   fin.hidden = !notes.length;
   el.querySelector(".activite").hidden = !vivant;
-  el.querySelector(".msg__meta .meta-texte").innerHTML = vivant ? "" : morceaux(m.meta || ["Interrupted"]);
+  el.querySelector(".msg__meta .meta-texte").innerHTML = vivant ? "" : morceaux(m.meta || [tr("Interrupted", "Interrompue")]);
   if (m.metaTitre) el.querySelector(".msg__meta .meta-texte").title = m.metaTitre;
   el.querySelector("[data-copier-msg]").hidden = vivant || !m.texte;
   const c = convCourante();
@@ -1606,13 +1607,13 @@ function resumeOutil(o, enTrain) {
     if (longs.length) {
       const plus = longs.reduce((a, b) => (b.length > a.length ? b : a));
       const lignes = plus.split("\n").length;
-      infos.push(lignes > 1 ? `${nf(lignes)} lines` : `${nf(plus.length)} characters`);
+      infos.push(lignes > 1 ? tr(`${nf(lignes)} lines`, `${nf(lignes)}\u00a0lignes`) : tr(`${nf(plus.length)} characters`, `${nf(plus.length)}\u00a0caractères`));
     }
   } else if (o.args) {
-    infos.push(`${nf(String(o.args).length)} characters`);
+    infos.push(tr(`${nf(String(o.args).length)} characters`, `${nf(String(o.args).length)}\u00a0caractères`));
   }
-  return `<span class="outil__nom"><span class="insecable">${enTrain ? "Tool call in progress:" : "Tool call:"}</span> ` +
-    `<code>${esc(o.nom || "unnamed")}</code></span>` + (infos.length ? `<span class="outil__infos">${morceaux(infos)}</span>` : "");
+  return `<span class="outil__nom"><span class="insecable">${enTrain ? tr("Tool call in progress:", "Appel d'outil en cours\u00a0:") : tr("Tool call:", "Appel d'outil\u00a0:")}</span> ` +
+    `<code>${esc(o.nom || tr("unnamed", "sans nom"))}</code></span>` + (infos.length ? `<span class="outil__infos">${morceaux(infos)}</span>` : "");
 }
 function corpsOutil(o, vivant) {
   const {objet, complet} = lireArgs(o.args);
@@ -1626,14 +1627,14 @@ function corpsOutil(o, vivant) {
       else if (v === null || typeof v !== "object") h += `<div class="outil__ligne"><span class="outil__cle">${esc(cle)}</span><code>${esc(String(v))}</code></div>`;
       else h += `<div class="outil__cle">${esc(cle)}</div>` + enHtml(blocCode(JSON.stringify(v, null, 2), "json"));
     }
-    if (!h) h = `<p class="doux">No arguments.</p>`;
+    if (!h) h = `<p class="doux">${tr("No arguments.", "Aucun argument.")}</p>`;
   }
-  if (!complet && !vivant) h += `<p class="doux">The call was cut off before it ended.</p>`;
+  if (!complet && !vivant) h += `<p class="doux">${tr("The call was cut off before it ended.", "L'appel a été coupé avant sa fin.")}</p>`;
   return h;
 }
 function outilEnMarkdown(o) {        // for the Markdown export: readable arguments, long ones as code blocks
   const {objet} = lireArgs(o.args);
-  const md = [`_Tool call: ${o.nom || "unnamed"} (not run)_`, ""];
+  const md = [tr(`_Tool call: ${o.nom || "unnamed"} (not run)_`, `_Appel d'outil\u00a0: ${o.nom || "sans nom"} (non exécuté)_`), ""];
   if (!objet || typeof objet !== "object" || Array.isArray(objet)) return md.concat([blocCode(String(o.args || ""), "json")]);
   const langue = langueOutil(objet);
   for (const [cle, v] of Object.entries(objet)) {
@@ -1686,11 +1687,11 @@ const DEFAUTS = {reflexion: "medium", longueur: 8192, montrer: true, temperature
                  // the compaction: automatic at 80% as in our llama.cpp interface, llama.cpp's 10 kept steps, its prompt when empty
                  compactionAuto: true, suiteAuto: true, compactionSeuil: 80, compactionPlace: "reponse", compactionEtapes: 10, compactionConsigne: ""};
 let reglages = {...DEFAUTS, ...memoire.lire("reglages", {})};
-const NOMS_REFLEXION = {none: "No thinking", low: "Short thinking", medium: "Medium thinking", high: "Long thinking"};
-const AIDE_REFLEXION = {none: "answers right away", low: "thinks a little", medium: "thinks, then answers", high: "thinks it through"};
+const NOMS_REFLEXION = {none: tr("No thinking", "Aucune réflexion"), low: tr("Short thinking", "Réflexion courte"), medium: tr("Medium thinking", "Réflexion moyenne"), high: tr("Long thinking", "Réflexion longue")};
+const AIDE_REFLEXION = {none: tr("answers right away", "répond tout de suite"), low: tr("thinks a little", "réfléchit un peu"), medium: tr("thinks, then answers", "réfléchit, puis répond"), high: tr("thinks it through", "réfléchit à fond")};
 function resumeReglages() {
-  const l = reglages.longueur > 0 ? `${nf(reglages.longueur)} tokens max` : "no limit";
-  $("reglage-resume").textContent = `${NOMS_REFLEXION[reglages.reflexion] || "Medium thinking"} · ${l}`;
+  const l = reglages.longueur > 0 ? tr(`${nf(reglages.longueur)} tokens max`, `${nf(reglages.longueur)}\u00a0jetons max`) : tr("no limit", "sans limite");
+  $("reglage-resume").textContent = `${NOMS_REFLEXION[reglages.reflexion] || tr("Medium thinking", "Réflexion moyenne")} · ${l}`;
 }
 // the lengths a response may ask for: from 1,024 up to the server's context (/health max_context: the steps below
 // it, then "No limit", the rest of the context), not a list that stopped at 32,768 whatever the model; an unknown context
@@ -1703,7 +1704,7 @@ function construirePaliers() {
   paliersPour = ctx;
   const option = (v, texte) => { const o = document.createElement("option"); o.value = String(v); o.textContent = texte; return o; };
   const valeurs = PALIERS.filter((v) => (ctx > 0 ? v < ctx : v <= 32768));
-  $("r-longueur").replaceChildren(...valeurs.map((v) => option(v, `${nf(v)} tokens`)), option(0, "No limit"));
+  $("r-longueur").replaceChildren(...valeurs.map((v) => option(v, tr(`${nf(v)} tokens`, `${nf(v)}\u00a0jetons`))), option(0, tr("No limit", "Sans limite")));
   ligneContexte();
 }
 // the drawer's context line; with the Engine settings card on About, a link to it
@@ -1718,11 +1719,11 @@ function ligneContexte() {
   c.hidden = !(ctx > 0);
   c.replaceChildren();
   if (!(ctx > 0)) return;
-  c.append(`This model's context: ${nf(ctx)}\u00a0tokens, the conversation and the response together.`);
+  c.append(tr(`This model's context: ${nf(ctx)}\u00a0tokens, the conversation and the response together.`, `Contexte de ce modèle\u00a0: ${nf(ctx)}\u00a0jetons, pour la conversation et la réponse ensemble.`));
   if (!lien) return;
   const a = document.createElement("a");
   a.href = "#apropos";
-  a.textContent = "Change it under About";
+  a.textContent = tr("Change it under About", "Change-le dans l'onglet À propos");
   a.onclick = (e) => {                              // the drawer closes on the Engine settings card
     e.preventDefault();
     ouvrirTiroir(false);
@@ -1737,16 +1738,16 @@ function chargerTiroir() {
   construirePaliers();
   const sel = $("r-longueur");
   if (![...sel.options].some((o) => +o.value === +reglages.longueur)) {   // a length kept from another model: in its place
-    const o = document.createElement("option"); o.value = String(reglages.longueur); o.textContent = `${nf(reglages.longueur)} tokens`;
+    const o = document.createElement("option"); o.value = String(reglages.longueur); o.textContent = tr(`${nf(reglages.longueur)} tokens`, `${nf(reglages.longueur)}\u00a0jetons`);
     sel.insertBefore(o, [...sel.options].find((x) => +x.value === 0 || +x.value > reglages.longueur) || null);
   }
   sel.value = String(reglages.longueur);
   $("r-montrer").setAttribute("aria-checked", String(!!reglages.montrer));
   const t = reglages.temperature ?? defautsModele.temperature, p = reglages.top_p ?? defautsModele.top_p, k = reglages.top_k ?? defautsModele.top_k;
   $("r-temperature").value = t; $("r-topp").value = p; $("r-topk").value = k;
-  $("o-temperature").textContent = `${+t === 0 ? "0 · always the same" : nf(+t, 2)}${reglages.temperature == null ? " (default)" : ""}`;
-  $("o-topp").textContent = `${nf(+p, 2)}${reglages.top_p == null ? " (default)" : ""}`;
-  $("o-topk").textContent = `${nf(+k)}${reglages.top_k == null ? " (default)" : ""}`;
+  $("o-temperature").textContent = `${+t === 0 ? tr("0 · always the same", "0 · toujours identique") : nf(+t, 2)}${reglages.temperature == null ? tr(" (default)", " (par défaut)") : ""}`;
+  $("o-topp").textContent = `${nf(+p, 2)}${reglages.top_p == null ? tr(" (default)", " (par défaut)") : ""}`;
+  $("o-topk").textContent = `${nf(+k)}${reglages.top_k == null ? tr(" (default)", " (par défaut)") : ""}`;
   $("r-topp").disabled = $("r-topk").disabled = +t === 0;
   $("r-graine").value = reglages.graine || "";
   $("r-compaction-auto").setAttribute("aria-checked", String(!!reglages.compactionAuto));
@@ -1759,10 +1760,10 @@ function chargerTiroir() {
   $("r-compaction-etapes").value = reglages.compactionEtapes;
   if (document.activeElement !== $("r-compaction-consigne")) $("r-compaction-consigne").value = reglages.compactionConsigne || COMPACTION.CONSIGNE;
   dessinerJauge();
-  $("r-defauts").textContent = `Model defaults: temperature ${nf(defautsModele.temperature, 2)}, top-p ${nf(defautsModele.top_p, 2)}, top-k ${nf(defautsModele.top_k)}.`;
+  $("r-defauts").textContent = tr(`Model defaults: temperature ${nf(defautsModele.temperature, 2)}, top-p ${nf(defautsModele.top_p, 2)}, top-k ${nf(defautsModele.top_k)}.`, `Valeurs par défaut du modèle\u00a0: température ${nf(defautsModele.temperature, 2)}\u202f; top-p ${nf(defautsModele.top_p, 2)}\u202f; top-k ${nf(defautsModele.top_k)}.`);
   resumeReglages();
 }
-function garderReglages(note = "Saved in this browser.") {
+function garderReglages(note = tr("Saved in this browser.", "Gardés dans ce navigateur.")) {
   memoire.ecrire("reglages", reglages);
   chargerTiroir();
   majDernierMessage();                              // what its end notice offers follows the compaction settings
@@ -1775,7 +1776,7 @@ $("r-temperature").oninput = () => { reglages.temperature = +$("r-temperature").
 $("r-topp").oninput = () => { reglages.top_p = +$("r-topp").value; garderReglages(); };
 $("r-topk").oninput = () => { reglages.top_k = +$("r-topk").value; garderReglages(); };
 $("r-graine").onchange = () => { reglages.graine = $("r-graine").value.trim(); garderReglages(); };
-$("r-retablir").onclick = () => { reglages = {...DEFAUTS}; garderReglages("Default settings restored."); };
+$("r-retablir").onclick = () => { reglages = {...DEFAUTS}; garderReglages(tr("Default settings restored.", "Réglages par défaut rétablis.")); };
 const entierEntre = (el, min, max, defaut) => { const n = Math.round(+el.value); return el.value.trim() !== "" && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : defaut; };
 $("r-compaction-auto").onclick = () => { reglages.compactionAuto = !reglages.compactionAuto; garderReglages(); };
 $("r-suite-auto").onclick = () => { reglages.suiteAuto = !reglages.suiteAuto; garderReglages(); };
@@ -1793,7 +1794,7 @@ function ouvrirTiroir(ouvert) {
   $("tiroir").dataset.ouvert = String(ouvert);
   $("tiroir").setAttribute("aria-hidden", String(!ouvert));
   $("voile").hidden = !ouvert;
-  if (ouvert) { chargerTiroir(); $("r-note").textContent = "Saved in this browser."; setTimeout(() => $("tiroir-fermer").focus(), 60); }
+  if (ouvert) { chargerTiroir(); $("r-note").textContent = tr("Saved in this browser.", "Gardés dans ce navigateur."); setTimeout(() => $("tiroir-fermer").focus(), 60); }
   else if (vue === "discussion" && !estTactile()) $("saisie").focus();
 }
 $("btn-reglages").onclick = () => ouvrirTiroir(true);
@@ -1840,22 +1841,22 @@ const estTexte = (f) => f.type.startsWith("text/") || /json|xml|javascript|yaml|
 function ajouterFichiers(liste) {
   for (const f of liste) {
     if (f.type.startsWith("image/")) {
-      if (!sante.images) { annonce("alerte", "No images", "This server reads text only (vision is off).", 6000); continue; }
-      if (f.size > MAX_IMAGE) { annonce("alerte", "Image too large", `${f.name} is over 32 MB.`, 6000); continue; }
+      if (!sante.images) { annonce("alerte", tr("No images", "Pas d'images"), tr("This server reads text only (vision is off).", "Ce serveur ne lit que du texte (vision désactivée)."), 6000); continue; }
+      if (f.size > MAX_IMAGE) { annonce("alerte", tr("Image too large", "Image trop volumineuse"), tr(`${f.name} is over 32 MB.`, `${f.name} dépasse 32\u00a0Mo.`), 6000); continue; }
       lireImage(f).then((p) => { pieces.push(p); dessinerPieces(); })
-        .catch(() => annonce("erreur", "Unreadable image", `${f.name}: this browser cannot read it.`, 6000));
+        .catch(() => annonce("erreur", tr("Unreadable image", "Image illisible"), tr(`${f.name}: this browser cannot read it.`, `${f.name}\u00a0: ce navigateur ne peut pas la lire.`), 6000));
       continue;
     }
-    if (!estTexte(f)) { annonce("alerte", "Not a text file", `${f.name}: attach text (code, notes, logs, data).`, 6000); continue; }
-    if (f.size > MAX_FICHIER) { annonce("alerte", "File too large", `${f.name} is over 512 KB.`, 6000); continue; }
+    if (!estTexte(f)) { annonce("alerte", tr("Not a text file", "Pas un fichier texte"), tr(`${f.name}: attach text (code, notes, logs, data).`, `${f.name}\u00a0: joins du texte (code, notes, journaux, données).`), 6000); continue; }
+    if (f.size > MAX_FICHIER) { annonce("alerte", tr("File too large", "Fichier trop volumineux"), tr(`${f.name} is over 512 KB.`, `${f.name} dépasse 512\u00a0Ko.`), 6000); continue; }
     const r = new FileReader();
     r.onload = () => {
       const texte = String(r.result);
-      if (texte.includes("\u0000")) { annonce("alerte", "Not a text file", `${f.name} looks like a binary file.`, 6000); return; }
+      if (texte.includes("\u0000")) { annonce("alerte", tr("Not a text file", "Pas un fichier texte"), tr(`${f.name} looks like a binary file.`, `${f.name} ressemble à un fichier binaire.`), 6000); return; }
       pieces.push({nom: f.name, texte});
       dessinerPieces();
     };
-    r.onerror = () => annonce("erreur", "Could not read the file", f.name, 6000);
+    r.onerror = () => annonce("erreur", tr("Could not read the file", "Impossible de lire le fichier"), f.name, 6000);
     r.readAsText(f);
   }
 }
@@ -1874,7 +1875,7 @@ function dessinerPieces() {
     } else c.innerHTML = ic("fichier", "ic ic--p");
     const n = document.createElement("span"); n.className = "piece__nom"; n.textContent = p.nom; n.title = p.nom; c.appendChild(n);
     const x = document.createElement("button");
-    x.type = "button"; x.className = "btn btn--icone"; x.title = "Remove"; x.setAttribute("aria-label", `Remove ${p.nom}`);
+    x.type = "button"; x.className = "btn btn--icone"; x.title = tr("Remove", "Retirer"); x.setAttribute("aria-label", tr(`Remove ${p.nom}`, `Retirer ${p.nom}`));
     x.innerHTML = ic("croix");
     x.onclick = () => { pieces.splice(i, 1); dessinerPieces(); };
     c.appendChild(x);
@@ -1886,7 +1887,7 @@ function voirImage(i) {
   const v = document.createElement("div");
   v.className = "visionneuse";
   v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", i.nom);
-  v.innerHTML = `<img alt=""><button type="button" class="btn btn--icone visionneuse__fermer" aria-label="Close" title="Close">${ic("croix")}</button>`;
+  v.innerHTML = `<img alt=""><button type="button" class="btn btn--icone visionneuse__fermer" aria-label="${tr("Close", "Fermer")}" title="${tr("Close", "Fermer")}">${ic("croix")}</button>`;
   v.querySelector("img").src = i.image;
   v.querySelector("img").alt = i.nom;
   v.onclick = () => v.remove();
@@ -2055,30 +2056,30 @@ function activite() {
     : enCours.premier && maintenant - enCours.premier > 800 ? enCours.morceaux / ((maintenant - enCours.premier) / 1000) : null;
   let phase = enCours.phase, txt = [], barreLue = null, bouton = "";
   if (echecs >= 3 && phase !== "ecriture" && phase !== "reflexion" && phase !== "outil") {
-    txt = ["Server unreachable", `${nf(dur, 0)} s`];
+    txt = [tr("Server unreachable", "Serveur injoignable"), tr(`${nf(dur, 0)} s`, `${nf(dur, 0)}\u00a0s`)];
   } else if (phase === "envoi" || phase === "lecture") {
     if (live.state === "loading") {
       phase = "lecture";
-      txt = ["Loading the model", (live.load || {}).percent != null ? `${nf(live.load.percent)}%` : null];
+      txt = [tr("Loading the model", "Chargement du modèle"), (live.load || {}).percent != null ? tr(`${nf(live.load.percent)}%`, `${nf(live.load.percent)}\u00a0%`) : null];
       barreLue = ((live.load || {}).percent || 0) / 100;
     } else if (live.queued > 0 && live.state !== "reading") {
-      txt = ["Waiting in line", `${nf(live.queued)} ahead`];
+      txt = [tr("Waiting in line", "En file d'attente"), tr(`${nf(live.queued)} ahead`, `${nf(live.queued)} devant`)];
     } else {
       phase = "lecture";
       const lu = live.state === "reading" ? partLue(live) : null;
-      txt = [enCours.suite ? "Reading the conversation" : "Reading your message", live.state === "reading" && live.prompt_tokens ? `${nf(live.prompt_tokens)} tokens` : null,
-             lu != null ? `${nf(lu * 100)}%` : null, dur >= 1 ? `${nf(dur, 0)} s` : null];
+      txt = [enCours.suite ? tr("Reading the conversation", "Lecture de la conversation") : tr("Reading your message", "Lecture de ton message"), live.state === "reading" && live.prompt_tokens ? tr(`${nf(live.prompt_tokens)} tokens`, `${nf(live.prompt_tokens)}\u00a0jetons`) : null,
+             lu != null ? tr(`${nf(lu * 100)}%`, `${nf(lu * 100)}\u00a0%`) : null, dur >= 1 ? tr(`${nf(dur, 0)} s`, `${nf(dur, 0)}\u00a0s`) : null];
       barreLue = live.state === "reading" ? lu || 0 : null;
     }
   } else if (phase === "reflexion") {
     const s = enCours.debutRefl ? (maintenant - enCours.debutRefl) / 1000 : 0;
-    txt = [enCours.maintenantDemande ? "End of thinking requested" : "Thinking", `${nf(s, 0)} s`, `${nf(jetons)} tokens`, vitesse ? `${nf(vitesse, 1)} tokens/s` : null];
-    if (!enCours.maintenantDemande) bouton = `<button type="button" class="btn btn--doux" data-repondre-maintenant title="Stop thinking and answer right away">${ic("maintenant", "ic ic--p")}Answer now</button>`;
+    txt = [enCours.maintenantDemande ? tr("End of thinking requested", "Fin de la réflexion demandée") : tr("Thinking", "Réflexion"), tr(`${nf(s, 0)} s`, `${nf(s, 0)}\u00a0s`), tr(`${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jetons`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`) : null];
+    if (!enCours.maintenantDemande) bouton = `<button type="button" class="btn btn--doux" data-repondre-maintenant title="${tr("Stop thinking and answer right away", "Arrêter de réfléchir et répondre tout de suite")}">${ic("maintenant", "ic ic--p")}${tr("Answer now", "Répondre maintenant")}</button>`;
   } else if (phase === "outil") {
     const o = aDesOutils(m) ? m.outils[m.outils.length - 1] : null;
-    txt = ["Tool call", o && o.nom ? o.nom : null, `${nf(jetons)} tokens`, vitesse ? `${nf(vitesse, 1)} tokens/s` : null];
+    txt = [tr("Tool call", "Appel d'outil"), o && o.nom ? o.nom : null, tr(`${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jetons`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`) : null];
   } else {
-    txt = ["Writing", `${nf(jetons)} tokens`, vitesse ? `${nf(vitesse, 1)} tokens/s` : null];
+    txt = [tr("Writing", "Écriture"), tr(`${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jetons`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`) : null];
   }
   box.dataset.phase = phase;
   const cle = JSON.stringify([phase, txt, barreLue == null ? null : Math.round(barreLue * 100), bouton ? 1 : 0]);
@@ -2096,10 +2097,10 @@ async function repondreMaintenant() {
   try {
     const r = await fetch("v1/answer_now", {method: "POST", headers: entetes(true), body: JSON.stringify({request_id: en.idClient})});
     if (!r.ok) throw await refus(r);
-    annonce("info", "Answer requested", "Lapilli is wrapping up its thinking to answer.", 3000);
+    annonce("info", tr("Answer requested", "Réponse demandée"), tr("Lapilli is wrapping up its thinking to answer.", "Lapilli termine sa réflexion pour répondre."), 3000);
   } catch (e) {
     if (e.code !== "not_thinking") en.maintenantDemande = false;
-    annonce(e.code === "not_thinking" ? "info" : "erreur", "Answer now", String(e.message || e), 6000);
+    annonce(e.code === "not_thinking" ? "info" : "erreur", tr("Answer now", "Répondre maintenant"), String(e.message || e), 6000);
     activite();
   }
 }
@@ -2159,7 +2160,7 @@ async function demander(c, rattrapage = false, suite = null) {
       if (!donnee || donnee === "[DONE]") return;
       let j;
       try { j = JSON.parse(donnee); } catch (e) { return; }
-      if (j.error) throw new Error(j.error.message || "The engine reported an error.");
+      if (j.error) throw new Error(j.error.message || tr("The engine reported an error.", "Le moteur a signalé une erreur."));
       if (j.usage) usage = j.usage;
       if (j.timings) timings = j.timings;
       const ch = (j.choices && j.choices[0]) || {};
@@ -2254,22 +2255,22 @@ async function demander(c, rattrapage = false, suite = null) {
   // it); the server's own count of the text replaces it a moment later (compterPensees)
   if (m.reflexion) { m.pense = enCours.pensees + (avant ? avant.pense : 0); m.penseDernier = enCours.pensees; m.penseDesMorceaux = true; }
   const meta = [];
-  if (m.arretee) meta.push("Stopped");
-  if (m.erreur) meta.push("Error");
-  if (n != null) meta.push(`${nf(n)} tokens`);
-  else if (enCours.morceaux) meta.push(`about ${nf(enCours.morceaux + (avant ? avant.ecrits : 0))} tokens`);
-  if (m.suites) meta.push(m.suites === 1 ? "continued" : `continued ${m.suites} times`);
+  if (m.arretee) meta.push(tr("Stopped", "Arrêtée"));
+  if (m.erreur) meta.push(tr("Error", "Erreur"));
+  if (n != null) meta.push(tr(`${nf(n)} tokens`, `${nf(n)}\u00a0jetons`));
+  else if (enCours.morceaux) meta.push(tr(`about ${nf(enCours.morceaux + (avant ? avant.ecrits : 0))} tokens`, `environ ${nf(enCours.morceaux + (avant ? avant.ecrits : 0))}\u00a0jetons`));
+  if (m.suites) meta.push(m.suites === 1 ? tr("continued", "reprise") : tr(`continued ${m.suites} times`, `reprise ${m.suites} fois`));
   const vit = timings && timings.predicted_per_second ? timings.predicted_per_second
     : n && enCours.premier && maintenant - enCours.premier > 250 ? n / ((maintenant - enCours.premier) / 1000) : null;
-  if (vit) meta.push(`${nf(vit, 1)} tokens/s`);
+  if (vit) meta.push(tr(`${nf(vit, 1)} tokens/s`, `${nf(vit, 1)}\u00a0jetons/s`));
   // the reading speed only means something for a long message (a short one is read in an instant, fixed costs included)
-  if (timings && timings.prompt_n >= 1024 && timings.prompt_ms >= 100 && timings.prompt_per_second) meta.push(`reading ${nf(timings.prompt_per_second)} tokens/s`);
-  if (m.reflexionS != null) meta.push(`thinking ${nf(m.reflexionS, 1)} s`);
-  meta.push(`${nf(duree, 1)} s`);
+  if (timings && timings.prompt_n >= 1024 && timings.prompt_ms >= 100 && timings.prompt_per_second) meta.push(tr(`reading ${nf(timings.prompt_per_second)} tokens/s`, `lecture ${nf(timings.prompt_per_second)}\u00a0jetons/s`));
+  if (m.reflexionS != null) meta.push(tr(`thinking ${nf(m.reflexionS, 1)} s`, `réflexion ${nf(m.reflexionS, 1)}\u00a0s`));
+  meta.push(tr(`${nf(duree, 1)} s`, `${nf(duree, 1)}\u00a0s`));
   m.meta = meta;
   const titre = [];
-  if (usage) titre.push(`Message read: ${nf(usage.prompt_tokens)} tokens${usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens ? ` (${nf(usage.prompt_tokens_details.cached_tokens)} reused from the cache)` : ""}`);
-  if (timings && timings.draft_n) titre.push(`Drafts accepted: ${nf(timings.draft_n_accepted)} of ${nf(timings.draft_n)}`);
+  if (usage) titre.push(tr(`Message read: ${nf(usage.prompt_tokens)} tokens${usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens ? ` (${nf(usage.prompt_tokens_details.cached_tokens)} reused from the cache)` : ""}`, `Message lu\u00a0: ${nf(usage.prompt_tokens)}\u00a0jetons${usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens ? ` (dont ${nf(usage.prompt_tokens_details.cached_tokens)} réutilisés depuis le cache)` : ""}`));
+  if (timings && timings.draft_n) titre.push(tr(`Drafts accepted: ${nf(timings.draft_n_accepted)} of ${nf(timings.draft_n)}`, `Brouillons acceptés\u00a0: ${nf(timings.draft_n_accepted)} sur ${nf(timings.draft_n)}`));
   m.metaTitre = titre.join("\n");
   const fini = enCours;
   enCours = null;
@@ -2285,14 +2286,14 @@ async function demander(c, rattrapage = false, suite = null) {
     for (const x of c.messages) { const e2 = elements.get(x); if (e2) majLapilli(e2, x, false); }
     dessinerJauge();
     compterPensees(c);                              // the server's count of its thinking, which the snapshot may predate
-    if (erreur) annonce("erreur", "The response could not go on", erreur, 9000);
+    if (erreur) annonce("erreur", tr("The response could not go on", "La réponse n'a pas pu reprendre"), erreur, 9000);
     relever();
     montrerAvisPage();
     return;
   }
   // refused for lack of room: once, compact what the server's own count says must go, and send the message again
   if (refuse && !rattrapage && !suite && reglages.compactionAuto && await rattraper(c, m, refuse.lu)) return;
-  if (m.erreur) annonce("erreur", "The response failed", m.erreur, 9000);
+  if (m.erreur) annonce("erreur", tr("The response failed", "La réponse a échoué"), m.erreur, 9000);
   garderConvs(); dessinerConvs();
   majLapilli(fini.el, m, false);
   // the "Regenerate" button lives on the last message only: redraw the meta lines of the others
@@ -2312,22 +2313,22 @@ async function demander(c, rattrapage = false, suite = null) {
 // ------------------------------------------------------------------ save the conversation (Markdown)
 function exporter() {
   const c = convCourante();
-  if (!c || !c.messages.length) { annonce("info", "Nothing to save", "The conversation is empty.", 3000); return; }
-  const md = [`# ${c.titre}`, "", `_${quand(c.cree)}, with Lapilli (${(mesures && mesures.engine && mesures.engine.model) || sante.model})_`, ""];
+  if (!c || !c.messages.length) { annonce("info", tr("Nothing to save", "Rien à enregistrer"), tr("The conversation is empty.", "La conversation est vide."), 3000); return; }
+  const md = [`# ${c.titre}`, "", tr(`_${quand(c.cree)}, with Lapilli (${(mesures && mesures.engine && mesures.engine.model) || sante.model})_`, `_${quand(c.cree)}, avec Lapilli (${(mesures && mesures.engine && mesures.engine.model) || sante.model})_`), ""];
   for (const m of c.messages) {
     if (estNoeud(m)) {
-      if (estAllege(m)) md.push("_The thinking of the responses above was left out of the context from here on._", "");
-      else if (m.texte) md.push("## Conversation compacted", "", "_Summary of the earlier exchange, written by the model:_", "", m.texte, "");
+      if (estAllege(m)) md.push(tr("_The thinking of the responses above was left out of the context from here on._", "_À partir d'ici, la réflexion des réponses ci-dessus est retirée du contexte._"), "");
+      else if (m.texte) md.push(tr("## Conversation compacted", "## Conversation compactée"), "", tr("_Summary of the earlier exchange, written by the model:_", "_Résumé de l'échange d'avant, écrit par le modèle\u00a0:_"), "", m.texte, "");
       continue;
     }
     if (m.role === "user") {
-      md.push("## You", "", m.texte || "");
-      for (const f of m.fichiers || []) md.push("", `_Attached file: ${f.nom}_`);
-      for (const i of m.images || []) md.push("", `_Attached image: ${i.nom}_`);
+      md.push(tr("## You", "## Toi"), "", m.texte || "");
+      for (const f of m.fichiers || []) md.push("", tr(`_Attached file: ${f.nom}_`, `_Fichier joint\u00a0: ${f.nom}_`));
+      for (const i of m.images || []) md.push("", tr(`_Attached image: ${i.nom}_`, `_Image jointe\u00a0: ${i.nom}_`));
       md.push("");
     } else {
       md.push("## Lapilli", "");
-      if (m.reflexion) md.push("<details><summary>Thinking</summary>", "", m.reflexion, "", "</details>", "");
+      if (m.reflexion) md.push(tr("<details><summary>Thinking</summary>", "<details><summary>Réflexion</summary>"), "", m.reflexion, "", "</details>", "");
       md.push(m.texte || m.erreur || "", "");
       for (const o of aDesOutils(m) ? m.outils : []) md.push(...outilEnMarkdown(o), "");
     }
@@ -2338,7 +2339,7 @@ function exporter() {
   a.download = `lapilli-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.md`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  annonce("succes", "Conversation saved", a.download, 3000);
+  annonce("succes", tr("Conversation saved", "Conversation enregistrée"), a.download, 3000);
 }
 
 // ------------------------------------------------------------------ startup
@@ -2357,6 +2358,6 @@ function exporter() {
   verifierPage();                                   // the reference: the page this tab was given
   window.addEventListener("resize", () => { ajusterSaisie(); majVersBas(); });
   // marked arrives with "defer" just before this script; if it is missing, the text stays readable as is
-  if (!window.marked) annonce("alerte", "Formatting unavailable", "Text is shown raw (marked could not be loaded).", 8000);
+  if (!window.marked) annonce("alerte", tr("Formatting unavailable", "Mise en forme indisponible"), tr("Text is shown raw (marked could not be loaded).", "Le texte s'affiche brut (marked n'a pas pu être chargé)."), 8000);
 })();
 $("btn-exporter").onclick = exporter;
