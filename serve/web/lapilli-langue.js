@@ -1,7 +1,7 @@
 /* (Lapilli, V100) The page in English or in French.
  *
- * The language is the one chosen in About → Page settings, kept in this browser; without a choice, the browser's
- * own (French when it asks for French, English otherwise). It is set once, before the other scripts run (this file is
+ * The language is the one chosen in About → Page settings, kept in this browser; without a choice, English, whatever
+ * the browser's language (v0.7: Lapilli is used around the world, French is a choice). It is set once, before the other scripts run (this file is
  * loaded first): they write their texts through tr(english, french), and the HTML's French texts sit beside the English ones
  * in data-fr attributes, put in place here. Changing the language reloads the page (every text is written again).
  * Only the page's own texts change: what the model writes, what you type, and the server's own messages stay as they are.
@@ -12,8 +12,8 @@ const LANGUE = (() => {
   try {
     const l = localStorage.getItem("lapilli-langue");
     if (l === "fr" || l === "en") return l;
-  } catch (_) { /* private browsing: the browser's language */ }
-  return /^fr\b/i.test(navigator.language || "") ? "fr" : "en";
+  } catch (_) { /* private browsing: English */ }
+  return "en";
 })();
 const LOCALE = LANGUE === "fr" ? "fr-FR" : "en-US";
 
