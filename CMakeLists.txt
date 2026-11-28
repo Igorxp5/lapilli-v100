@@ -130,7 +130,8 @@ else()
   # -mno-avx512f keeps the file below EVEX under a global -march=native: there vpdpbssd lands on ymm16+, which
   # only its AVX10.2 form encodes, so the assembler refuses it or emits an instruction AVX-512 CPUs do not run.
   set(_isa_avxvnniint8_flags "-mavx2;-mfma;-mf16c;-mavxvnniint8;-mno-avx512f")
-  set(_isa_avx1_flags "-mavx")
+  # SSE4.2 + AVX with AVX2/FMA/F16C off, so no modern instruction leaks into the AVX-only kernels (iq_avx1.cpp).
+  set(_isa_avx1_flags "-msse4.2;-mavx;-mno-avx2;-mno-fma;-mno-f16c")
 endif()
 
 # ---- artifact -------------------------------------------------------
@@ -1774,8 +1775,10 @@ target_sources(kernels_cpu PRIVATE src/kernels/cpu/native_expert.cpp src/kernels
                                          src/kernels/cpu/nvfp4_avx512.cpp
                                          src/kernels/cpu/nvfp4_avx2.cpp src/kernels/cpu/nvfp4_avx2_vnni.cpp
                                          src/kernels/cpu/iq_avx2.cpp src/kernels/cpu/iq_avx2_vnni.cpp
+                                         src/kernels/cpu/iq_avx1.cpp
                                          src/kernels/cpu/kq_avx2.cpp
                                          src/kernels/cpu/kq_avx1.cpp src/kernels/cpu/ggml/ggml_cpu_dispatch.cpp
+                                         src/kernels/cpu/ggml/ggml_cpu_dots_avx1.cpp
                                          $<TARGET_OBJECTS:ggml_dots_avx2> $<TARGET_OBJECTS:ggml_dots_avx512>)
 # the i-quant rows also use BMI2 (pdep/pext for the sign masks; cpu_avx512_ok requires it). MSVC compiles the
 # intrinsics without a switch.
@@ -1795,6 +1798,9 @@ set_source_files_properties(src/kernels/cpu/nvfp4_avx2_vnni.cpp PROPERTIES COMPI
 set_source_files_properties(src/kernels/cpu/kq_avx2.cpp PROPERTIES COMPILE_OPTIONS "${_isa_avx2_flags}")
 # the router lookahead's AVX1 dot (called behind cpu_avx1_ok)
 set_source_files_properties(src/kernels/cpu/kq_avx1.cpp PROPERTIES COMPILE_OPTIONS "${_isa_avx1_flags}")
+# the older CPUs' i-quant expert rows and Q8_K quantizer (iq_avx1.cpp, ported from Strata): SSE4.2 + AVX with
+# AVX2/FMA/F16C off, so no modern instruction can leak in (called only behind cpu_avx1_ok).
+set_source_files_properties(src/kernels/cpu/iq_avx1.cpp PROPERTIES COMPILE_OPTIONS "${_isa_avx1_flags}")
 # MSVC gives the scalar F16C conversions no working code: its headers declare them nowhere, and with
 # __F16C__ defined the compiler claims the names as its own, so a definition compiled under that macro does not
 # build as written. The file below supplies the pair from the vector intrinsics, which are the same instruction,

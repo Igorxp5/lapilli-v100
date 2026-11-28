@@ -215,11 +215,12 @@ int run_engine(Options& o, std::vector<program::GpuCard>& chosen_cards) {
     // **BEFORE ANYTHING ELSE.**  The CPU expert kernel is AVX-512 (VNNI + VBMI), so on a CPU without those features it
     // does not fail - it executes an illegal instruction at some unpredictable token.  Refusing at second zero is the
     // whole point of this check.
-    // ... and nothing runs on a CPU without AVX2: every CPU expert kernel is AVX2 at least (the AVX-512 ones are
-    // chosen above it), and so is ggml-cpu, which the native pack's layout load initializes next.  Refused here, by name, rather than an illegal instruction in the first expert.
-    if (!basalt::kernels::cpu::cpu_avx2_ok()) {
-        basalt::log::error("basalt generate", "this CPU (%s) does not support AVX2 with FMA and F16C, which this engine's "
-                             "CPU expert kernels need",
+    // ... and nothing runs on a CPU without AVX at least: the AVX-512 and AVX2 kernels are chosen above the AVX1 ones
+    // (iq_avx1.cpp), and the extracted ggml table has an AVX1 entry too (ggml_cpu_dots_avx1.cpp).  Refused here, by
+    // name, rather than an illegal instruction in the first expert.
+    if (!basalt::kernels::cpu::cpu_avx2_ok() && !basalt::kernels::cpu::cpu_avx1_ok()) {
+        basalt::log::error("basalt generate", "this CPU (%s) does not support AVX, which this engine's CPU expert "
+                             "kernels need",
                      basalt::kernels::cpu::cpu_name().c_str());
         return 2;
     }
@@ -307,7 +308,9 @@ int run_engine(Options& o, std::vector<program::GpuCard>& chosen_cards) {
     if (!basalt::kernels::cpu::cpu_avx512_ok())
         basalt::log::warn("basalt generate", "this CPU has no AVX-512: the expert kernels run on %s "
                              "(multi-token for the i-quant gate/up rows)",
-                     !basalt::kernels::cpu::cpu_avx2_ok() ? "ggml-cpu vec_dot (no AVX2)" : "AVX-2");
+                     !basalt::kernels::cpu::cpu_avx2_ok()
+                         ? (basalt::kernels::cpu::cpu_avx1_ok() ? "AVX-1 (no AVX2)" : "ggml-cpu vec_dot (no AVX)")
+                         : "AVX-2");
 
     context.o = &o;
     context.ppl_base = &ppl_base;
