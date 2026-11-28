@@ -1684,8 +1684,10 @@ $("fil").addEventListener("toggle", (e) => {
 
 // ------------------------------------------------------------------ response settings
 const DEFAUTS = {reflexion: "medium", longueur: 8192, montrer: true, temperature: null, top_p: null, top_k: null, graine: "",
-                 // the compaction: automatic at 80% as in our llama.cpp interface, llama.cpp's 10 kept steps, its prompt when empty
-                 compactionAuto: true, suiteAuto: true, compactionSeuil: 80, compactionPlace: "reponse", compactionEtapes: 10, compactionConsigne: ""};
+                 // the compaction: automatic at 80% as in our llama.cpp interface, llama.cpp's 10 kept steps, its prompt when empty;
+                 // the room kept for the next response: its text only by default (the thinking adapts to the room left, the
+                 // conversation is summarized only when its text no longer fits)
+                 compactionAuto: true, suiteAuto: true, compactionSeuil: 80, compactionPlace: "texte", compactionEtapes: 10, compactionConsigne: ""};
 let reglages = {...DEFAUTS, ...memoire.lire("reglages", {})};
 const NOMS_REFLEXION = {none: tr("No thinking", "Aucune réflexion"), low: tr("Short thinking", "Réflexion courte"), medium: tr("Medium thinking", "Réflexion moyenne"), high: tr("Long thinking", "Réflexion longue")};
 const AIDE_REFLEXION = {none: tr("answers right away", "répond tout de suite"), low: tr("thinks a little", "réfléchit un peu"), medium: tr("thinks, then answers", "réfléchit, puis répond"), high: tr("thinks it through", "réfléchit à fond")};
