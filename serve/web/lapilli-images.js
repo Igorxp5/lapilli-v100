@@ -193,7 +193,7 @@ const Imagier = (() => {
       b.classList.toggle("im-modele--absent", !m.available);
       b.querySelector(".im-modele__pas").textContent = m.kind === "video" ? tr(`video · ${nf(etapesDe(k))} steps`, `vidéo · ${nf(etapesDe(k))}\u00a0étapes`) : tr(`${nf(etapesDe(k))} steps`, `${nf(etapesDe(k))}\u00a0étapes`);
       const aide = b.querySelector(".im-modele__aide");
-      if (m.available) aide.textContent = m.description;
+      if (m.available) aide.textContent = trServeur(m.description);
       else if (plan) aide.innerHTML = morceaux([tr("Not installed yet", "Pas encore installé"), tr(`${gb(plan.download)} to download`, `${gb(plan.download)} à télécharger`)]);
       else aide.textContent = tr("Its files are not on the server.", "Ses fichiers ne sont pas sur le serveur.");
     }
@@ -629,7 +629,7 @@ const Imagier = (() => {
     } else if (vue !== "images") {
       const quoi = video ? "video" : "image";
       annonce(v.state === "failed" ? "erreur" : "info", v.state === "failed" ? tr(`The ${quoi} could not be made`, `${quoi === "video" ? "La vidéo" : "L'image"} n'a pas pu être créée`) : tr(`The ${quoi} was stopped`, `La création ${quoi === "video" ? "de la vidéo" : "de l'image"} a été arrêtée`),
-              v.state === "failed" ? v.error || "" : "", 8000, {libelle: tr("Show", "Voir"), faire: () => montrerVue("images")});
+              v.state === "failed" ? phrase(trServeur(v.error)) || "" : "", 8000, {libelle: tr("Show", "Voir"), faire: () => montrerVue("images")});
     }
   }
 
@@ -882,7 +882,7 @@ const Imagier = (() => {
       scene.mode = "vide"; scene.cle = video ? "video" : "image";
       el.innerHTML = `<div class="im-cadre im-cadre--vide"><div class="im-vide">${ic(video ? "video" : "image", "ic im-vide__ic")}
         <p class="im-vide__titre">${tr(`Your ${video ? "video" : "image"} will appear here`, `${video ? "Ta vidéo" : "Ton image"} apparaîtra ici`)}</p>
-        <p class="doux petit">${tr(`Describe it, then press Generate. The GPUs leave the chat model for the ${video ? "video" : "image"} model, and take it back at your next message.`, `Décris-la, puis appuie sur Générer. Les cartes quittent le modèle de discussion pour le modèle ${video ? "vidéo" : "d'image"}, et le reprennent à ton prochain message.`)}</p></div></div>`;
+        <p class="doux petit">${tr(`Describe it, then press Generate. The GPUs leave the chat model for the ${video ? "video" : "image"} model, and take it back at your next message.`, `Décris-la, puis appuie sur Générer. Les cartes passent au modèle ${video ? "vidéo" : "d'image"}, et reviennent à la discussion à ton prochain message.`)}</p></div></div>`;
     }
     el.querySelector(".im-cadre").style.setProperty("--ar", ratio(l, h));
   }
@@ -920,7 +920,7 @@ const Imagier = (() => {
     q("temps").textContent = debut ? duree(Math.max(0, (fin && v.finished ? v.finished : maintenant) - debut)) : "";
     q("prompt").textContent = p.prompt || "";
     if (fin) {
-      q("message").textContent = v.state === "failed" ? phrase(v.error || tr("the image server gave no reason", "le serveur d'images n'a pas donné de raison"))
+      q("message").textContent = v.state === "failed" ? phrase(trServeur(v.error) || tr("the image server gave no reason", "le serveur d'images n'a pas donné de raison"))
         : tr(`The ${video ? "video" : "image"} was stopped before it was finished.`, `La création ${video ? "de la vidéo" : "de l'image"} a été arrêtée avant la fin.`);
       const img = q("apercu");                        // the last preview, if sampling had begun, behind the icon
       if (v.preview && !img.dataset.src) { img.src = `data:image/png;base64,${v.preview}`; img.dataset.src = "fin"; img.hidden = false; }
@@ -1172,14 +1172,14 @@ const Imagier = (() => {
     $("im-inst-infos").innerHTML = morceaux([tr(`${nf(plan.files)} ${plan.files > 1 ? "files" : "file"}`, `${nf(plan.files)}\u00a0${plan.files > 1 ? "fichiers" : "fichier"}`),
       tr(`${gb(plan.disk)} needed on the disk`, `${gb(plan.disk)} nécessaires sur le disque`), tr(`${gb(plan.free)} free`, `${gb(plan.free)} libres`)]);
     $("im-inst-licences").innerHTML = `<span class="im-installer__lib">${tr("Licenses:", "Licences\u00a0:")}</span>` + (plan.licenses || []).map((x) =>
-      `<span class="morceau"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}</a></span>`).join("");
+      `<span class="morceau"><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(trServeur(x.name))}</a></span>`).join("");
     note.hidden = !plan.blocked && !plan.convert;
     note.dataset.ton = plan.blocked ? "alerte" : "";
-    note.textContent = plan.blocked || tr("Its file is made here from the release's BF16 file, in about 2 min.", "Son fichier est créé ici à partir du fichier BF16 d'origine, en 2\u00a0min environ.");
+    note.textContent = trServeur(plan.blocked) || tr("Its file is made here from the release's BF16 file, in about 2 min.", "Son fichier est créé ici à partir du fichier BF16 d'origine, en 2\u00a0min environ.");
     const bouton = $("im-inst-go");
     bouton.textContent = tr(`Install · ${gb(plan.download)}`, `Installer · ${gb(plan.download)}`);
     bouton.disabled = !!plan.blocked || !$("im-inst-accord").checked;
-    bouton.title = plan.blocked ? plan.blocked : $("im-inst-accord").checked ? "" : tr("Accept the licenses first", "Accepte d'abord les licences");
+    bouton.title = plan.blocked ? trServeur(plan.blocked) : $("im-inst-accord").checked ? "" : tr("Accept the licenses first", "Accepte d'abord les licences");
   }
 
   async function installer() {
@@ -1225,7 +1225,7 @@ const Imagier = (() => {
       annonce("succes", tr(`${j.label} is installed`, `${j.label} est installé`), "", 8000);
       if (modele(j.model).available) { reglages.modele = j.model; choixAbsent = false; garder(); }
     } else if (j.state === "failed") {
-      annonce("erreur", tr(`${j.label} could not be installed`, `${j.label} n'a pas pu être installé`), phrase(j.error), 12000);
+      annonce("erreur", tr(`${j.label} could not be installed`, `${j.label} n'a pas pu être installé`), phrase(trServeur(j.error)), 12000);
     } else if (j.state === "cancelled") {
       annonce("info", tr("The install was stopped", "L'installation a été arrêtée"), j.label, 6000);
     }

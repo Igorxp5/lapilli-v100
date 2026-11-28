@@ -1,6 +1,6 @@
 /* (Lapilli, V100) The page in English or in French.
  *
- * The language is the one chosen with the EN/FR button of the header, kept in this browser; without a choice, the browser's
+ * The language is the one chosen in About → Page settings, kept in this browser; without a choice, the browser's
  * own (French when it asks for French, English otherwise). It is set once, before the other scripts run (this file is
  * loaded first): they write their texts through tr(english, french), and the HTML's French texts sit beside the English ones
  * in data-fr attributes, put in place here. Changing the language reloads the page (every text is written again).
@@ -46,15 +46,42 @@ function traduirePage(racine = document) {
   }
 }
 
-/** The EN/FR button of the header: it says the language shown, and a click takes the other one (the page reloads). */
+/** Texts the SERVER writes in English (its images catalog, its install checks, its errors), said in the page's language
+ *  where they are shown: each known form (its numbers kept), anything else as it is. */
+const SERVEUR_FR = [
+  [/^Fast\. Makes images, and edits them from reference images\.$/, () => "Rapide. Crée des images, et les modifie à partir d'images de référence."],
+  [/^Slower and finer, with guidance and a negative prompt\.$/, () => "Plus lent et plus fin, avec le guidage et ce qu'il faut éviter."],
+  [/^Edits your images in (\d+) steps, about four times faster\.$/, (n) => `Modifie tes images en ${n}\u00a0étapes, environ quatre fois plus vite.`],
+  [/^Edits your images and keeps faces, objects and text as they are\.$/, () => "Modifie tes images en gardant tels quels les visages, les objets et le texte."],
+  [/^Makes videos of up to (\d+) seconds from a prompt, or brings a start image to life\.$/,
+   (n) => `Crée des vidéos de ${n}\u00a0secondes au plus à partir d'une description, ou anime une image de départ.`],
+  [/^Makes videos with their sound, up to (\d+) seconds, from a prompt or a start image\.$/,
+   (n) => `Crée des vidéos avec leur son, de ${n}\u00a0secondes au plus, à partir d'une description ou d'une image de départ.`],
+  [/^FFmpeg, GPL \(for the videos\)$/, () => "FFmpeg, GPL (pour les vidéos)"],
+  [/^the image server stopped during the job$/, () => "le serveur d'images s'est arrêté pendant la création"],
+  [/^It needs ([\d.]+) GB free on this disk; ([\d.]+) GB are free\.$/,
+   (a, b) => `Il faut ${a.replace(".", ",")}\u00a0Go de libre sur ce disque\u00a0; il y en a ${b.replace(".", ",")}\u00a0Go.`],
+];
+function trServeur(t) {
+  if (LANGUE !== "fr" || !t) return t;
+  const s = String(t);
+  for (const [re, fr] of SERVEUR_FR) { const m = s.match(re); if (m) return fr(...m.slice(1)); }
+  return s;
+}
+
+/** The language choice of About → Page settings (two buttons, English and Français): the one shown is checked, a click on
+ *  the other reloads the page in it. (Not in the header: on a phone the header has no room left for it, measured.) */
 function brancherLangue() {
-  const b = document.getElementById("langue");
-  if (!b) return;
-  b.textContent = LANGUE.toUpperCase();
-  b.addEventListener("click", () => {
-    try { localStorage.setItem("lapilli-langue", LANGUE === "fr" ? "en" : "fr"); } catch (_) { return; }
-    location.reload();
-  });
+  const g = document.getElementById("langue");
+  if (!g) return;
+  for (const b of g.querySelectorAll("[data-v]")) {
+    b.setAttribute("aria-checked", String(b.dataset.v === LANGUE));
+    b.addEventListener("click", () => {
+      if (b.dataset.v === LANGUE) return;
+      try { localStorage.setItem("lapilli-langue", b.dataset.v); } catch (_) { return; }
+      location.reload();
+    });
+  }
 }
 
 traduirePage();

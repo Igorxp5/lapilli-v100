@@ -454,7 +454,7 @@ const Moniteur = (() => {
     const conv = m.conversation || {};
     faits($("cache-faits"), [
       [tr("Context size", "Taille du contexte"), ctx ? tr(`${nf(ctx)} tokens`, `${nf(ctx)}\u00a0jetons`) : null],
-      [tr("In use", "Utilisé"), ctx ? tr(`${nf(utilise)} tokens${live.state === "reading" || live.state === "generating" ? "" : dern ? " (last response)" : ""}`, `${nf(utilise)}\u00a0${trN(utilise, "token", "tokens", "jeton", "jetons")}${live.state === "reading" || live.state === "generating" ? "" : dern ? " (dernière réponse)" : ""}`) : null],
+      [tr("In use", "Utilisé"), ctx ? tr(`${nf(utilise)} tokens${live.state === "reading" || live.state === "generating" ? "" : dern ? " (last response)" : ""}`, `${nf(utilise)}\u00a0${trN(utilise, "token", "tokens", "jeton", "jetons")}${live.state === "reading" || live.state === "generating" ? "" : dern ? " (réponse finie)" : ""}`) : null],
       [tr("Context memory", "Mémoire du contexte"), kv || null],
       [tr("Kept conversations", "Conversations gardées"), conv.parked != null ? `${nf(conv.parked)}${conv.bytes ? tr(` · ${go(conv.bytes)} GB`, ` · ${go(conv.bytes)}\u00a0Go`) : ""}` : null],
       [tr("Restored", "Restaurées"), conv.restored != null ? `${nf(conv.restored)}${conv.restored_ms ? tr(` · ${nf(conv.restored_ms, 1)} ms`, ` · ${nf(conv.restored_ms, 1)}\u00a0ms`) : ""}` : null],
@@ -1218,7 +1218,7 @@ const Moniteur = (() => {
       <p><b>Où ils sont gardés.</b> Lapilli garde autant d'experts que possible sur les cartes. La carte\u00a00, la principale, garde les experts les plus utilisés
         et les change quand le texte change. La carte\u00a01 calcule les experts qu'elle garde et renvoie le résultat par PCIe. Les autres experts restent en RAM
         et le processeur les calcule, ce qui est beaucoup plus lent${pcie ? ", ou la carte\u00a00 les copie par PCIe et les calcule elle-même" : ""}${ti && ti.tiers.file.experts ? "\u202f; ceux du SSD sont d'abord lus sur le disque" : ""}.</p>
-      <p><b>Lire la carte.</b> Un hexagone par expert, un bloc par couche, l'expert 0 en haut à gauche de son bloc.
+      <p><b>Lire le plan.</b> Un hexagone par expert, un bloc par couche, l'expert 0 en haut à gauche de son bloc.
         <i>En direct</i>\u00a0: la couleur dit où l'expert est gardé, sa luminosité son usage ces dernières secondes.
         <i>Emplacement</i>\u00a0: où chaque expert est gardé. <i>Activité</i>\u00a0: à quel point chaque expert est sollicité, où qu'il soit gardé.</p>
       <p><b>Ce qui est compté.</b> Les consultations sont comptées pendant que le modèle écrit\u00a0: dans chaque fenêtre de vérification, chaque expert dont il a besoin compte une fois.

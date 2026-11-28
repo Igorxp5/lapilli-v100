@@ -48,8 +48,6 @@
   <span class="entete__espace"></span>
   <span class="pastille" id="pastille" data-etat="connexion" role="status" aria-live="polite">
     <span class="pastille__point"></span><span class="pastille__texte" id="pastille-texte" data-fr="Connexion…">Connecting…</span></span>
-  <button class="btn btn--icone btn--langue" id="langue" type="button" title="Page language: English or French" aria-label="Page language"
-          data-fr-title="Langue de la page : anglais ou français" data-fr-aria-label="Langue de la page">EN</button>
   <button class="btn btn--icone" id="btn-theme" type="button" title="Light or dark theme" data-fr-title="Thème clair ou sombre" aria-label="Switch between light and dark theme" data-fr-aria-label="Passer du thème clair au thème sombre">
     <svg class="ic"><use id="ic-theme" href="web/lapilli-icons.svg#i-lune"/></svg></button>
 </header>
@@ -231,7 +229,7 @@
   <section class="vue vue--defile" id="vue-moniteur" role="tabpanel" aria-labelledby="onglet-moniteur" hidden>
     <div class="moniteur">
       <div class="sous-onglets" id="sous-onglets" role="tablist" aria-label="Monitor sections" data-fr-aria-label="Sections du moniteur">
-        <button class="sous-onglet" role="tab" type="button" id="so-apercu" data-sous="apercu" aria-controls="sv-apercu" aria-selected="true" data-fr="Vue d&#x27;ensemble">Overview</button>
+        <button class="sous-onglet" role="tab" type="button" id="so-apercu" data-sous="apercu" aria-controls="sv-apercu" aria-selected="true" data-fr="Aperçu">Overview</button>
         <button class="sous-onglet" role="tab" type="button" id="so-requetes" data-sous="requetes" aria-controls="sv-requetes" aria-selected="false" data-fr="Requêtes">Requests</button>
         <button class="sous-onglet" role="tab" type="button" id="so-creneaux" data-sous="creneaux" aria-controls="sv-creneaux" aria-selected="false" data-fr="Créneaux">Slots</button>
         <button class="sous-onglet" role="tab" type="button" id="so-materiel" data-sous="materiel" aria-controls="sv-materiel" aria-selected="false" data-fr="Matériel">Hardware</button>
@@ -260,14 +258,14 @@
 
         <div class="vitesses">
           <div class="carte vitesse-carte">
-            <div class="carte__tete"><span class="carte__titre">Writing</span><span class="doux petit" id="vc-ecr-note"></span></div>
+            <div class="carte__tete"><span class="carte__titre" data-fr="Écriture">Writing</span><span class="doux petit" id="vc-ecr-note"></span></div>
             <div class="vitesse__chiffre"><span class="vitesse__valeur" id="vv-ecr">–</span><span class="vitesse__unite" id="vu-ecr" data-fr="jetons/s">tokens/s</span></div>
             <div class="vitesse__sous" id="vs-ecr"></div>
             <div class="graphe" id="g-ecr"></div>
           </div>
           <div class="carte vitesse-carte">
-            <div class="carte__tete"><span class="carte__titre">Reading</span><span class="doux petit" id="vc-lec-note"></span></div>
-            <div class="vitesse__chiffre"><span class="vitesse__valeur vitesse__valeur--lecture" id="vv-lec">–</span><span class="vitesse__unite" id="vu-lec">tokens/s</span></div>
+            <div class="carte__tete"><span class="carte__titre" data-fr="Lecture">Reading</span><span class="doux petit" id="vc-lec-note"></span></div>
+            <div class="vitesse__chiffre"><span class="vitesse__valeur vitesse__valeur--lecture" id="vv-lec">–</span><span class="vitesse__unite" id="vu-lec" data-fr="jetons/s">tokens/s</span></div>
             <div class="vitesse__sous" id="vs-lec"></div>
             <div class="graphe" id="g-lec"></div>
           </div>
@@ -318,8 +316,8 @@
                 <th class="c-point" data-fr="Point d&#x27;entrée">Endpoint</th><th data-fr="Fin">Finish</th>
                 <th class="num c-msg" title="Tokens of the message read by the model" data-fr-title="Jetons du message lus par le modèle">Message</th>
                 <th class="num c-reut" title="Tokens reused from the cache: they were not read again" data-fr-title="Jetons réutilisés depuis le cache&nbsp;: ils n&#x27;ont pas été relus" data-fr="Réutilisés">Reused</th><th class="num c-ecrit" data-fr="Écrits">Written</th>
-                <th class="num c-lec" title="Tokens read per second, for a message of at least 256 tokens (reused tokens excluded)" data-fr-title="Jetons lus par seconde, pour un message d&#x27;au moins 256 jetons (jetons réutilisés exclus)">Reading</th>
-                <th class="num" title="Tokens written per second" data-fr-title="Jetons écrits par seconde">Writing</th>
+                <th class="num c-lec" title="Tokens read per second, for a message of at least 256 tokens (reused tokens excluded)" data-fr-title="Jetons lus par seconde, pour un message d&#x27;au moins 256 jetons (jetons réutilisés exclus)" data-fr="Lecture">Reading</th>
+                <th class="num" title="Tokens written per second" data-fr-title="Jetons écrits par seconde" data-fr="Écriture">Writing</th>
                 <th class="num c-pj" title="Time to the first written token" data-fr-title="Délai jusqu&#x27;au premier jeton écrit" data-fr="Premier jeton">First token</th><th class="num c-duree" data-fr="Durée">Duration</th></tr></thead>
               <tbody id="requetes-corps"><tr><td colspan="12" class="doux" data-fr="Pas encore de réponse">No responses yet</td></tr></tbody>
             </table>
@@ -412,7 +410,7 @@
           <div class="carte__tete"><span class="carte__titre" data-fr="Experts les plus sollicités">Busiest experts</span><span class="doux petit" id="ex-top-note"></span></div>
           <div class="table-defile">
             <table class="table">
-              <thead><tr><th data-fr="Couche">Layer</th><th>Expert</th><th data-fr="Gardé sur">Kept on</th><th class="num" title="Lookups per second, over the last second" data-fr-title="Consultations par seconde, sur la dernière seconde" data-fr="Maintenant">Now</th>
+              <thead><tr><th data-fr="Couche">Layer</th><th>Expert</th><th data-fr="Gardé sur">Kept on</th><th class="num" title="Lookups per second, over the last second" data-fr-title="Consultations par seconde, sur la dernière seconde" data-fr="Actuel">Now</th>
                 <th class="num" title="Recent lookups, fading by 15% a second" data-fr-title="Consultations récentes, qui s&#x27;effacent de 15&nbsp;% par seconde" data-fr="Récent">Recent</th></tr></thead>
               <tbody id="ex-top"><tr><td colspan="5" class="doux" data-fr="Pas encore de consultation">No lookups yet</td></tr></tbody>
             </table>
@@ -465,6 +463,12 @@
       </div>
       <div class="carte">
         <span class="carte__titre" data-fr="Réglages de la page">Page settings</span>
+        <div class="champ">
+          <span class="champ__libelle" id="lib-langue" data-fr="Langue de la page">Page language</span>
+          <div class="segments segments--deux" id="langue" role="radiogroup" aria-labelledby="lib-langue">
+            <button type="button" role="radio" data-v="en" lang="en">English</button><button type="button" role="radio" data-v="fr" lang="fr">Français</button>
+          </div>
+        </div>
         <div class="bascule-ligne"><span data-fr="Thème sombre">Dark theme</span>
           <button class="bascule" id="bascule-sombre" type="button" role="switch" aria-checked="false" aria-label="Dark theme" data-fr-aria-label="Thème sombre"></button></div>
         <div class="champ" id="champ-cle" hidden>
@@ -556,7 +560,7 @@
       </div>
     </details>
     <details class="avance" id="r-avance">
-      <summary><span>Advanced settings</span><svg class="ic ic--p chevron"><use href="web/lapilli-icons.svg#i-chevron"/></svg></summary>
+      <summary><span data-fr="Réglages avancés">Advanced settings</span><svg class="ic ic--p chevron"><use href="web/lapilli-icons.svg#i-chevron"/></svg></summary>
       <div class="avance__corps">
         <div class="champ">
           <label class="champ__libelle" for="r-temperature" data-fr-texte="Température">Temperature <output id="o-temperature"></output></label>
@@ -572,14 +576,14 @@
           <input class="curseur" type="range" id="r-topk" min="1" max="100" step="1">
         </div>
         <div class="champ">
-          <label class="champ__libelle" for="r-graine">Seed <output>empty: random</output></label>
+          <label class="champ__libelle" for="r-graine" data-fr-texte="Graine">Seed <output data-fr="vide&nbsp;: au hasard">empty: random</output></label>
           <input class="entree" id="r-graine" type="number" min="0" step="1" placeholder="Random">
         </div>
         <p class="doux petit" id="r-defauts"></p>
       </div>
     </details>
     <div class="tiroir__pied">
-      <button class="btn btn--doux" id="r-retablir" type="button">
+      <button class="btn btn--doux" id="r-retablir" type="button" data-fr-texte="Réinitialiser">
         <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-regenerer"/></svg>Reset</button>
       <span class="doux petit" id="r-note" role="status" data-fr="Gardés dans ce navigateur.">Saved in this browser.</span>
     </div>

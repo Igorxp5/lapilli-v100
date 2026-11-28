@@ -108,8 +108,6 @@ button { font-family: inherit; }
 .btn--petit { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
 .btn--icone { width: 36px; height: 36px; padding: 0; border-radius: 10px; background: transparent; color: var(--encre-douce); }
 .btn--icone:hover:not(:disabled) { background: var(--surface-2); color: var(--encre); }
-/* the EN/FR button of the header (lapilli-langue.js): the language shown, in letters, the size of the icon buttons */
-.btn--langue { font-size: 12px; font-weight: 700; letter-spacing: .06em; }
 .btn--envoyer { width: 40px; height: 40px; padding: 0; border-radius: 12px; }
 
 .champ { display: flex; flex-direction: column; gap: 8px; }
@@ -1054,12 +1052,20 @@ div.outil__cle { margin: 0 0 6px; }
   .reglage-puce span { display: none; }
   .entete { gap: 4px; padding: 0 8px 0 6px; }
   .onglets { margin-left: 0; gap: 2px; padding: 3px; }
-  .onglet { padding: 0 9px; }
+  /* French is longer: "Chargement" must fit whole in the status pill at 390 px (19 px were missing, measured by the
+     bench): the tabs give 1 px on each side, the empty space of the header its 8 px, the pill 1 px of padding and of gap */
+  .onglet { padding: 0 8px; }
+  .entete__espace { min-width: 0; }
+  /* the busiest experts in French (GARDÉ SUR, CARTE 0, ACTUEL) were 31 px wider than their card at 390 px, measured:
+     its cells give 4 px on each side, on a phone only */
+  .experts__rang .table th, .experts__rang .table td { padding-left: 6px; padding-right: 6px; }
+  /* (its headers set the width: on a phone they lose their letter spacing and may go to the line between two words) */
+  .experts__rang .table th { letter-spacing: 0; white-space: normal; }
   /* with the Images tab, the logo gives its place (the Chat tab does what it does): the status pill keeps the room it
      had with four tabs, and the tabs keep their size for a finger */
   .entete:has(#onglet-images:not([hidden])) .marque { display: none; }
   .marque { padding: 4px 2px; }
-  .pastille { padding: 0 10px; }
+  .pastille { padding: 0 9px; gap: 7px; }
   .accueil__titre { font-size: 23px; }
 }
 @media (max-width: 560px) {
