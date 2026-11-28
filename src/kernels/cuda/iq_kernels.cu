@@ -3066,6 +3066,27 @@ int gu2_nc() {
     return v;
 }
 
+// native_gu2_kernel's 2560-value rows at two blocks an SM on compute capability 7.x.  The default
+// __launch_bounds__(256, 1) lets ptxas take 211 registers, which leaves only one block an SM; at 2 it fits 128 and
+// the smem grid lookups stop stalling (V100: 45.4 -> 37.3 us a launch, -18 %).  Elsewhere 1, unchanged; the same
+// arithmetic in the same order.  BASALT_GU2_80MINB=0 (read once) forces the old 1.
+int gu2_minb_80() {
+    static int v = -1;
+    if (v < 0) {
+        const char* e = std::getenv("BASALT_GU2_80MINB");
+        if (e != nullptr && *e != 0) {
+            v = std::atoi(e) == 2 ? 2 : 0;
+        } else {
+            int dev = 0, major = 0;
+            const bool ok = cudaGetDevice(&dev) == cudaSuccess &&
+                            cudaDeviceGetAttribute(&major, cudaDevAttrComputeCapabilityMajor, dev) == cudaSuccess;
+            if (!ok) (void) cudaGetLastError();
+            v = ok && major == 7 ? 2 : 0;
+        }
+    }
+    return v;
+}
+
 // BASALT_GU_U5=1 (3 blocks per SM) or 2 (2 blocks): the gate/up kernel with U5, read once; 0: as upstream
 int gu_u5() {
     static int v = -1;
@@ -3108,7 +3129,8 @@ void launch_gu(dim3 grid, cudaStream_t s, const unsigned long long* grp_ptr, con
     if constexpr (kGu2Q2<TG>) {
         if (allow_mma && g_gu2 && !g_old_kernels && (gu2_usable(L) || gu2_usable(L, 160))) {
             const dim3 g2((unsigned) ((2 * L.n_ff + GU2_ROWS - 1) / GU2_ROWS), grid.y);
-            if (gu2_usable(L)) native_gu2_kernel<TG><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up);
+            if (gu2_usable(L) && gu2_minb_80() == 2) native_gu2_kernel<TG, TG, 80, 2, 6><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up);
+            else if (gu2_usable(L)) native_gu2_kernel<TG><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up);
             else if (gu2_minb() == 4) native_gu2_kernel<TG, TG, 160, 4><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up);
             else if (gu2_minb() == 2 && gu2_nc() == 6) native_gu2_kernel<TG, TG, 160, 2, 6><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up);
             else if (gu2_minb() == 2) native_gu2_kernel<TG, TG, 160, 2><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up);
@@ -3404,7 +3426,8 @@ void grouped_impl(const NativeExpertLayout& L, const unsigned long long* grp_ptr
         const dim3 g2((unsigned) ((2 * L.n_ff + GU2_ROWS - 1) / GU2_ROWS), ggu.y);
         switch (L.gu_type * 100 + L.up_type) {
 #define GU_MIX_CASE(TG, TU) case TG * 100 + TU: \
-            native_gu2_kernel<TG, TU><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up); break;
+            if (gu2_minb_80() == 2) native_gu2_kernel<TG, TU, 80, 2, 6><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up); \
+            else native_gu2_kernel<TG, TU><<<g2, 256, 0, s>>>(grp_ptr, grp_start, n_groups, ent_tok, X, L, gate, up); break;
             GU_MIX(GU_MIX_CASE)
 #undef GU_MIX_CASE
             default: basalt::log::error("basalt", "native_expert_grouped: gate %d / up %d", L.gu_type, L.up_type); std::exit(1);
