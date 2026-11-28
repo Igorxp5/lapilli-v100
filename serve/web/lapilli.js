@@ -776,7 +776,8 @@ function dessinerApropos(m) {
   // until it is back, so the cards below do not jump up 63 px and back down (measured at 1280 px)
   const chargeA = m.live && m.live.state === "loading" && $("faits-moteur").childElementCount > 0;
   if (!chargeA) faits($("faits-moteur"), [
-    [tr("Model", "Modèle"), `${eng.model || sante.model}${eng.quant ? ` · ${eng.quant}` : ""}`],
+    // (v0.7) the engine's name for the pack's format, unless it has none: "unknown" said nothing (the DeepSeek pack, IQ2_XXS)
+    [tr("Model", "Modèle"), `${eng.model || sante.model}${eng.quant && !/^unknown$/i.test(eng.quant) ? ` · ${eng.quant}` : ""}`],
     [tr("Engine", "Moteur"), tr(`Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, based on Basalt ${eng.version || eng.engine || ""}`, `Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, basé sur Basalt ${eng.version || eng.engine || ""}`).trim()],
     [tr("Context", "Contexte"), eng.max_context ? tr(`${nf(eng.max_context)} tokens`, `${nf(eng.max_context)}\u00a0jetons`) : null],
     ["Images", sante.images ? tr("supported (vision on)", "prises en charge (vision activée)") : tr("no (vision off)", "non (vision désactivée)")],
