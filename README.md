@@ -23,7 +23,7 @@
   <a href="#the-models">Models</a> ·
   <a href="#images-and-video">Images and video</a> ·
   <a href="#recommended-models">Downloads</a> ·
-  <a href="#whats-new-in-v06">What's new</a> ·
+  <a href="#whats-new-in-v07">What's new</a> ·
   <a href="#tested-by-the-community">Community</a> ·
   <a href="#quick-start-windows">Quick start</a> ·
   <a href="#build">Build</a> ·
@@ -360,6 +360,28 @@ block, a bf16 test that sm_70 cannot build, and three DeepSeek fingerprints reco
 another order on Volta (their numerical checks pass). For the 27B and the Flash-Next, every row of a product gives the
 same bits whatever the width of its window, so a drafter changes the speed, never the answer.
 
+## What's new in v0.7
+
+<p align="center"><img src="docs/img/lapilli-models.png" alt="The Models card in About: the seven recommended packs on one server, the Flash-Next loaded, Use beside each of the others" width="600"></p>
+
+- **Switch models from the page.** A server started with a config file that lists several packs
+  ([docs/configuration/models.md](docs/configuration/models.md#on-two-v100s)) shows them in About, in the new **Models** card,
+  one row each: its state, its context and what it reads. **Use** switches to a model: the server unloads the one running,
+  then loads the other, and requests wait meanwhile. **Unload** frees the running model's memory on the GPUs; **Load** brings
+  it back. Load and Unload are an idea from Igorxp5's fork, adapted here.
+- **The page in English or French.** English by default; **Français** in About, **Page settings**, switches it, and the
+  browser keeps the choice. About 900 texts in both languages; what the model writes is not translated.
+- **A long conversation keeps its text.** The page's **Room kept for the next response** setting now defaults to **Longest
+  response, text only**: the thinking adapts to the room left, and the conversation is summarized only when its text no
+  longer fits.
+- **A container image for the V100**, from wzcl1: the `Dockerfile` builds on CUDA 12.6.3 for sm_70 (CUDA 13 no longer builds
+  for Volta).
+- **The same engine as v0.6**: the programs in the archive are those of v0.6.0-v100.1, so its accuracy and speed figures
+  hold. About and `/metrics` give Lapilli 0.7.0.
+
+The previous releases, [v0.6.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.6.0-v100.1), [v0.5.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.5.0-v100.1)
+and [v0.4.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.4.0-v100.1), stay available.
+
 ## What's new in v0.6
 
 - **Two new model families on Volta.** **Hy4-flash** on two V100s: its MLA prompt attention on the tensor cores, the second
@@ -385,9 +407,6 @@ same bits whatever the width of its window, so a drafter changes the speed, neve
   converter's dry run that no longer stops at the `hc8` section.
 - **Lapilli's own version**: the About tab and `/metrics` give Lapilli's number (0.6.0) beside Basalt's (0.5.6).
 
-The previous releases, [v0.5.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.5.0-v100.1) and
-[v0.4.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.4.0-v100.1), stay available.
-
 ## Tested by the community
 
 People tested Lapilli on their own machines and shared everything. Their figures, as they reported them:
@@ -406,7 +425,7 @@ other engines and wrote down what others need to do the same. Every V100 owner b
 
 ## Quick start (Windows)
 
-1. Download `lapilli-v100-v0.6.0-v100.1-windows-x64.zip` from the [releases](https://github.com/chris83-dev/lapilli-v100/releases)
+1. Download `lapilli-v100-v0.7.0-v100.1-windows-x64.zip` from the [releases](https://github.com/chris83-dev/lapilli-v100/releases)
    and unzip it. It holds `bin\` (`basalt`, `basalt-bench`, `basalt-probe`, `basalt-vision`, and `sd-server`, `sd-cli` for
    the Images tab), the server, the page, `data\`,
    `docs\`, `requirements.txt` and the licences, built for the five model families; like Basalt's archives, no CUDA libraries

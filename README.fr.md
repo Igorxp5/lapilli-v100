@@ -23,7 +23,7 @@
   <a href="#les-modèles">Modèles</a> ·
   <a href="#images-et-vidéo">Images et vidéo</a> ·
   <a href="#modèles-recommandés">Téléchargements</a> ·
-  <a href="#nouveautés-de-la-v06">Nouveautés</a> ·
+  <a href="#nouveautés-de-la-v07">Nouveautés</a> ·
   <a href="#essayé-par-la-communauté">Communauté</a> ·
   <a href="#démarrage-rapide-windows">Démarrage rapide</a> ·
   <a href="#compiler">Compiler</a> ·
@@ -105,7 +105,9 @@ licence, sur sa page Hugging Face.
 
 La longueur du contexte et la lecture des images se règlent dans la page (About, **Engine settings**) et se gardent pour chaque
 fichier de modèle : sans choix, 65 536 jetons, et les images allumées quand le paquet porte un encodeur d'images. Les
-commandes ci-dessous les laissent à la page ; `--max-context N` ou `--vision` sur la ligne de commande passent devant elle.
+commandes ci-dessous les laissent à la page ; `--max-context N` ou `--vision` sur la ligne de commande passent devant elle. Plusieurs
+paquets peuvent partager un serveur : on les liste dans un fichier de configuration et on passe de l'un à l'autre dans la
+page (About, **Models**), comme dans [docs/configuration/models.md](docs/configuration/models.md#on-two-v100s).
 
 ### Qwen3.8-27B, sur une seule V100
 
@@ -367,6 +369,28 @@ Blackwell, dont les bits s'additionnent dans un autre ordre sur Volta (leurs con
 le Flash-Next, chaque ligne d'un produit donne les mêmes bits quelle que soit la largeur de sa fenêtre : un brouillon change
 la vitesse, jamais la réponse.
 
+## Nouveautés de la v0.7
+
+<p align="center"><img src="docs/img/lapilli-models.png" alt="La carte Models d'About : les sept paquets recommandés sur un même serveur, le Flash-Next chargé, Use à côté de chacun des autres" width="600"></p>
+
+- **Changer de modèle depuis la page.** Un serveur lancé avec un fichier de configuration qui liste plusieurs paquets
+  ([docs/configuration/models.md](docs/configuration/models.md#on-two-v100s)) les montre dans About, dans la nouvelle carte
+  **Models**, une ligne chacun : son état, son contexte et ce qu'il lit. **Use** passe à un modèle : le serveur décharge celui
+  qui tourne, puis charge l'autre, et les demandes attendent pendant ce temps. **Unload** libère la mémoire du modèle sur les
+  cartes ; **Load** le recharge. Load et Unload sont une idée du fork d'Igorxp5, adaptée ici.
+- **La page en anglais ou en français.** En anglais par défaut ; **Français**, dans About, **Page settings**, la passe en
+  français, et le navigateur garde le choix. Environ 900 textes dans les deux langues ; ce qu'écrit le modèle n'est pas traduit.
+- **Une longue conversation garde son texte.** Le réglage **Room kept for the next response** de la page vaut maintenant
+  **Longest response, text only** par défaut : la réflexion s'adapte à la place qui reste, et la conversation n'est résumée
+  que quand son texte ne tient plus.
+- **Une image de conteneur pour la V100**, de wzcl1 : le `Dockerfile` compile sur CUDA 12.6.3 pour sm_70 (CUDA 13 ne compile
+  plus pour Volta).
+- **Le même moteur que la v0.6** : les programmes de l'archive sont ceux de la v0.6.0-v100.1, ses chiffres de justesse et de
+  vitesse restent valables. About et `/metrics` donnent Lapilli 0.7.0.
+
+Les versions précédentes, [v0.6.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.6.0-v100.1), [v0.5.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.5.0-v100.1)
+et [v0.4.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.4.0-v100.1), restent disponibles.
+
 ## Nouveautés de la v0.6
 
 - **Deux nouvelles familles de modèles sur Volta.** **Hy4-flash** sur deux V100 : son attention de lecture (MLA) sur les cœurs
@@ -393,9 +417,6 @@ la vitesse, jamais la réponse.
   et le passage à blanc du convertisseur qui ne s'arrête plus à la section `hc8`.
 - **Le numéro de Lapilli** : l'onglet About et `/metrics` donnent celui de Lapilli (0.6.0) à côté de celui de Basalt (0.5.6).
 
-Les versions précédentes, [v0.5.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.5.0-v100.1) et
-[v0.4.0-v100.1](https://github.com/chris83-dev/lapilli-v100/releases/tag/v0.4.0-v100.1), restent disponibles.
-
 ## Essayé par la communauté
 
 Des utilisateurs ont essayé Lapilli sur leurs propres machines et ont tout partagé. Leurs chiffres, tels qu'ils les ont
@@ -416,7 +437,7 @@ Chaque propriétaire de V100 profite de votre travail.
 
 ## Démarrage rapide (Windows)
 
-1. Télécharger `lapilli-v100-v0.6.0-v100.1-windows-x64.zip` depuis les [versions](https://github.com/chris83-dev/lapilli-v100/releases)
+1. Télécharger `lapilli-v100-v0.7.0-v100.1-windows-x64.zip` depuis les [versions](https://github.com/chris83-dev/lapilli-v100/releases)
    et le décompresser. Il contient `bin\` (`basalt`, `basalt-bench`, `basalt-probe`, `basalt-vision`, et `sd-server`,
    `sd-cli` pour l'onglet Images), le serveur, la page,
    `data\`, `docs\`, `requirements.txt` et les licences, compilés pour les cinq familles de modèles ; comme les archives de
