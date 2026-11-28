@@ -37,8 +37,8 @@ reads the archive's `data/bench`.
 
 ## Container image
 
-`Dockerfile` builds the engine, the server and the server's venv into one image on a CUDA 13 base: the release archive's tree,
-with the venv already installed. Building it needs no GPU.
+`Dockerfile` builds the engine, the server and the server's venv into one image on a CUDA 12.6 base, for the V100 (sm_70; CUDA 13
+no longer builds for Volta): the release archive's tree, with the venv already installed. Building it needs no GPU.
 
 ```sh
 docker build -t basalt .
