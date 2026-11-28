@@ -457,6 +457,10 @@ function etatModele(row, m) {
     else v = geste.quoi === "unload" ? "unloaded" : "loaded";
   }
   const live = (m && m.live) || {};
+  // a switch to this model that waits in the server's queue (a response of another client is being written): waiting, not
+  // loading yet (the row said "Loading…" while nothing loaded; seen on the bench's captures)
+  const attenteIci = !(m && m.swap) && (live.queue || []).some((q) => q && q.api == null && q.model === row.id && q.model !== ((m && m.engine) || {}).model);
+  if (attenteIci && (row.status || {}).value !== "loaded") return {cle: "loading", texte: tr("Waiting…", "En attente…")};
   const pct = v === "loading" && ((m && m.engine) || {}).model === row.id && live.load && live.load.percent != null ? live.load.percent : null;
   if (v === "loading") return {cle: "loading", texte: pct != null ? tr(`Loading · ${nf(pct)}%`, `Chargement · ${nf(pct)}\u00a0%`) : tr("Loading…", "Chargement…")};
   if (v === "unloading") return {cle: "loading", texte: tr("Unloading…", "Déchargement…")};
