@@ -26,7 +26,7 @@
 #            conversation disk tier is on, that tier
 #   /models  the .basalt model files
 
-ARG CUDA_TAG=13.4.3
+ARG CUDA_TAG=12.6.3
 
 # ------------------------------------------------------------------ build stage
 FROM nvidia/cuda:${CUDA_TAG}-devel-ubuntu24.04 AS builder
@@ -40,6 +40,7 @@ WORKDIR /opt/basalt
 COPY . /opt/basalt/
 
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_CUDA_ARCHITECTURES=70 \
     && cmake --build build -j"$(nproc)" \
     && python3 -m venv .venv \
     && .venv/bin/pip install --no-cache-dir -r requirements.txt
