@@ -424,11 +424,214 @@ function montrerAvisPage() {
 setInterval(() => { if (!document.hidden) verifierPage(); }, 300000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - verifPage > 15000) verifierPage(); });
 
+// ------------------------------------------------------------------ Models (v0.7)
+// The models this server runs: one, or several from its config file (--config), one loaded at a time. Each row says its
+// state and offers its gesture: use another model (the server unloads the one running, then loads that one), unload the one
+// running (its memory on the GPUs freed; the next message loads it again), load it again. Load / Unload is Igorxp5's idea
+// (v0.5, in the header), here in About. A switch or an unload asks first, in its row; a gesture shows itself at once and is
+// held until a reading that started after the server's answer agrees, so the card never goes back to an old state. From the
+// click on, this page's messages go to the chosen model: a message to the old one would load it back after the switch.
+let releveNumero = 0;            // the /metrics readings, numbered from their start
+let geste = null;                // {quoi: "use"|"unload"|"load", modele, apres: the reading number once answered, ok}
+let confirmation = null;         // {quoi: "use"|"unload", modele}: the row that asks first
+let resultatModeles = null;      // {genre: "ok"|"echec", texte}: the last gesture's result, until closed or the next gesture
+function lectureModeles(m) {
+  const liste = Array.isArray(m && m.models) ? m.models : [];
+  const enService = ((m && m.engine) || {}).model || (liste[0] || {}).id || "";
+  const bascule = (m && m.swap) || null;
+  // a switch waiting for the running responses: the router's queue holds a turn for another model
+  const attente = bascule ? null : (((m && m.live) || {}).queue || []).find((q) => q && q.api == null && q.model && q.model !== enService) || null;
+  return {liste, enService, bascule, attente};
+}
+function modalites(row) {
+  const e = (row.architecture || {}).input_modalities || ["text"];
+  if (e.includes("video")) return tr("text, images and video", "texte, images et vidéo");
+  if (e.includes("image")) return tr("text and images", "texte et images");
+  return tr("text", "texte");
+}
+function etatModele(row, m) {
+  // the state a row shows: the server's, or the one this page's gesture is waiting for
+  let v = (row.status || {}).value || "unloaded";
+  if (geste && geste.modele === row.id && geste.ok !== false) {
+    if (geste.apres == null) v = geste.quoi === "unload" ? "unloading" : v === "loaded" ? v : "loading";
+    else v = geste.quoi === "unload" ? "unloaded" : "loaded";
+  }
+  const live = (m && m.live) || {};
+  const pct = v === "loading" && ((m && m.engine) || {}).model === row.id && live.load && live.load.percent != null ? live.load.percent : null;
+  if (v === "loading") return {cle: "loading", texte: pct != null ? tr(`Loading · ${nf(pct)}%`, `Chargement · ${nf(pct)}\u00a0%`) : tr("Loading…", "Chargement…")};
+  if (v === "unloading") return {cle: "loading", texte: tr("Unloading…", "Déchargement…")};
+  if (v === "loaded") return row.asleep ? {cle: "asleep", texte: tr("Asleep", "En veille")} : {cle: "loaded", texte: tr("Loaded", "Chargé")};
+  if (v === "failed") return {cle: "failed", texte: tr("Did not load", "N'a pas chargé"), erreur: (row.status || {}).error || ""};
+  return {cle: "unloaded", texte: tr("Not loaded", "Pas chargé")};
+}
+function boutonModele(geste_, libelle, titre, interdit, genre = "btn--doux") {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = `btn ${genre} btn--petit`; b.dataset.geste = geste_; b.textContent = libelle;
+  b.title = titre; b.setAttribute("aria-label", titre); b.disabled = !!interdit;
+  return b;
+}
+function ligneModele(l, enService) {
+  const d = document.createElement("div");
+  d.className = "modele"; d.dataset.etat = l.e.cle; d.dataset.modele = l.row.id;
+  const point = document.createElement("span");
+  point.className = "modele__point"; point.setAttribute("aria-hidden", "true");
+  const texte = document.createElement("div");
+  texte.className = "modele__texte";
+  const nom = document.createElement("span");
+  nom.className = "modele__nom"; nom.textContent = l.row.id;
+  const infos = document.createElement("span");
+  infos.className = "modele__infos doux petit";
+  const n = (l.row.meta || {}).n_ctx;
+  infos.innerHTML = morceaux([l.e.texte, n ? tr(`${nf(n)} tokens`, `${nf(n)}\u00a0jetons`) : null, modalites(l.row)]);
+  texte.append(nom, infos);
+  if (l.e.erreur) {
+    const er = document.createElement("span");
+    er.className = "modele__erreur petit"; er.textContent = `${sansPoint(l.e.erreur)}.`;
+    texte.append(er);
+  }
+  d.append(point, texte);
+  if (l.b && !l.conf) {
+    const a = document.createElement("div");
+    a.className = "modele__actions";
+    a.append(boutonModele(l.b.quoi, l.b.libelle, l.b.titre, l.b.interdit));
+    d.append(a);
+  }
+  if (l.conf) {
+    const c = document.createElement("div");
+    c.className = "modele__confirmer";
+    const q = document.createElement("span");
+    q.className = "petit";
+    const id = l.row.id;
+    const charge = enService && enService !== id;
+    q.textContent = l.conf === "unload"
+      ? tr(`Unload ${id}? Its memory on the GPUs is freed; the next message loads it again.`, `Décharger ${id}\u00a0? Sa mémoire sur les cartes est libérée\u00a0; le prochain message le recharge.`)
+      : charge ? tr(`Switch to ${id}? The server unloads ${enService}, then loads ${id}; requests wait meanwhile.`, `Passer à ${id}\u00a0? Le serveur décharge ${enService}, puis charge ${id}\u00a0; les demandes attendent pendant ce temps.`)
+        : tr(`Switch to ${id}? The server loads it; requests wait meanwhile.`, `Passer à ${id}\u00a0? Le serveur le charge\u00a0; les demandes attendent pendant ce temps.`);
+    const a = document.createElement("div");
+    a.className = "modele__actions";
+    a.append(boutonModele("annuler", tr("Cancel", "Annuler"), tr("Cancel", "Annuler"), false),
+      boutonModele("confirmer", l.conf === "unload" ? tr("Unload", "Décharger") : tr("Switch", "Changer"),
+        l.conf === "unload" ? tr(`Unload ${id}`, `Décharger ${id}`) : tr(`Switch to ${id}`, `Passer à ${id}`), false, "btn--accent"));
+    c.append(q, a);
+    d.append(c);
+  }
+  return d;
+}
+let aideModeles = "";
+function dessinerModeles(m) {
+  const carte = $("carte-modeles");
+  const {liste, enService, bascule, attente} = lectureModeles(m);
+  carte.hidden = !liste.length;
+  if (carte.hidden) return;
+  const live = (m && m.live) || {};
+  const occupe = live.state === "generating" || live.state === "reading" || (live.queued || 0) > 0;
+  const enAction = !!geste && geste.apres == null;
+  const bloque = enAction || !!bascule || !!attente || !!enCours || echecs >= 3;
+  const pourquoi = enCours ? tr("Wait for the response being written to finish.", "Attends la fin de la réponse en cours.")
+    : bascule || attente || enAction ? tr("A change of model is under way.", "Un changement de modèle est en cours.")
+      : echecs >= 3 ? tr("The server cannot be reached.", "Le serveur est injoignable.") : "";
+  if (confirmation && (bloque || !liste.some((r) => r.id === confirmation.modele))) confirmation = null;
+  const lignes = liste.map((row) => {
+    const e = etatModele(row, m);
+    const actuel = row.id === enService;
+    let b = null;
+    if (actuel && (e.cle === "loaded" || e.cle === "asleep")) {
+      b = {quoi: "unload", libelle: tr("Unload", "Décharger"), interdit: bloque || occupe,
+        titre: pourquoi || (occupe ? tr("A response is being written: unload it when it has finished.", "Une réponse s'écrit\u00a0: décharge-le quand elle est finie.")
+          : tr(`Unload ${row.id} and free its memory on the GPUs`, `Décharger ${row.id} et libérer sa mémoire sur les cartes`))};
+    } else if (actuel && (e.cle === "unloaded" || e.cle === "failed")) {
+      b = {quoi: "load", libelle: tr("Load", "Charger"), interdit: bloque, titre: pourquoi || tr(`Load ${row.id}`, `Charger ${row.id}`)};
+    } else if (!actuel && e.cle !== "loading") {
+      b = {quoi: "use", libelle: tr("Use", "Utiliser"), interdit: bloque, titre: pourquoi || tr(`Switch to ${row.id}`, `Passer à ${row.id}`)};
+    }
+    return {row, e, actuel, b, conf: confirmation && confirmation.modele === row.id ? confirmation.quoi : ""};
+  });
+  const boite = $("modeles-liste");
+  const cle = LANGUE + JSON.stringify([enService, lignes.map((l) => [l.row.id, l.e.cle, l.e.texte, l.e.erreur || "", l.actuel, l.conf,
+    l.b && [l.b.quoi, l.b.interdit, l.b.titre], (l.row.meta || {}).n_ctx, modalites(l.row)])]);
+  if (boite.dataset.cle !== cle) {
+    const ouvre = confirmation && !boite.querySelector(".modele__confirmer");
+    boite.dataset.cle = cle;
+    boite.replaceChildren(...lignes.map((l) => ligneModele(l, enService)));
+    if (ouvre) { const b = boite.querySelector(".modele__confirmer [data-geste='annuler']"); if (b) b.focus(); }
+  }
+  // the state line: a switch under way (this page's or another client's), a gesture waiting for its answer, then its result
+  const pctEn = live.state === "loading" && live.load && live.load.percent != null ? ` ${nf(live.load.percent)}%` : "";
+  const pctFr = pctEn ? ` ${nf(live.load.percent)}\u00a0%` : "";
+  let texte = "", genre = "";
+  if (bascule) texte = bascule.phase === "unloading" ? tr(`Unloading ${bascule.from}…`, `Déchargement de ${bascule.from}…`)
+    : tr(`Loading ${bascule.to}…${pctEn}`, `Chargement de ${bascule.to}…${pctFr}`);
+  else if (attente) texte = tr(`Waiting for the current response to finish, then switching to ${attente.model}…`, `En attente de la fin de la réponse en cours, puis passage à ${attente.model}…`);
+  else if (enAction) texte = geste.quoi === "unload" ? tr(`Unloading ${geste.modele}…`, `Déchargement de ${geste.modele}…`)
+    : geste.quoi === "use" ? tr(`Switching to ${geste.modele}…`, `Passage à ${geste.modele}…`) : tr(`Loading ${geste.modele}…${pctEn}`, `Chargement de ${geste.modele}…${pctFr}`);
+  else if (resultatModeles) { texte = resultatModeles.texte; genre = resultatModeles.genre; }
+  const etat = $("mo-etat-boite");
+  $("mo-etat").textContent = texte;
+  etat.hidden = !texte;
+  if (genre) etat.dataset.genre = genre; else delete etat.dataset.genre;
+  $("mo-etat-ic").toggleAttribute("hidden", !genre);     // an <svg> has no .hidden property: the attribute itself
+  $("mo-etat-ic").querySelector("use").setAttribute("href", `web/lapilli-icons.svg#i-${genre === "echec" ? "erreur" : "succes"}`);
+  $("mo-etat-fermer").hidden = !genre;
+  // the help: what the card does; with one model, how to give the server several
+  const aide = $("modeles-aide");
+  const cleAide = `${LANGUE}:${liste.length}`;
+  if (aideModeles !== cleAide) {
+    aideModeles = cleAide;
+    if (liste.length > 1) aide.textContent = tr(`${liste.length} models on this server; one runs at a time. Switching unloads the one running, then loads the other; requests wait meanwhile.`,
+      `${liste.length}\u00a0modèles sur ce serveur, un seul tourne à la fois. Changer décharge celui qui tourne, puis charge l'autre\u00a0; les demandes attendent pendant ce temps.`);
+    else phraseDrapeaux(aide, tr("To switch between several models, list them in the server's config file (", "Pour passer d'un modèle à l'autre, liste-les dans le fichier de config du serveur ("),
+      "--config", tr("): one runs at a time.", ")\u00a0: un seul tourne à la fois."));
+  }
+}
+async function faireGeste(quoi, modele) {
+  confirmation = null;
+  resultatModeles = null;
+  geste = {quoi, modele, apres: null, ok: null};
+  if (mesures) { dessinerModeles(mesures); dessinerPastille(mesures); }
+  let r = null, corps = null;
+  try {
+    r = await fetch(quoi === "unload" ? "v1/unload" : "v1/load", {method: "POST", headers: entetes(true), body: JSON.stringify({model: modele})});
+    try { corps = await r.json(); } catch (e) { corps = null; }
+  } catch (e) { r = null; }
+  const ok = !!(r && r.ok);
+  let texte;
+  if (ok) {
+    texte = quoi === "use" ? tr(`Now using ${modele}.`, `${modele} est maintenant en service.`)
+      : quoi === "unload" ? tr(`${modele} unloaded: its memory on the GPUs is free. The next message loads it again.`, `${modele} est déchargé\u00a0: sa mémoire sur les cartes est libre. Le prochain message le recharge.`)
+        : tr(`${modele} loaded.`, `${modele} est chargé.`);
+  } else {
+    const msg = sansPoint((corps && corps.error && corps.error.message) || (r ? `HTTP ${r.status}` : tr("the server cannot be reached", "le serveur est injoignable")));
+    if (r && r.status === 409 && quoi === "unload") texte = tr("Not unloaded: a response is being written or waiting. Unload it when it has finished.", "Pas déchargé\u00a0: une réponse s'écrit ou attend. Décharge-le quand elle est finie.");
+    else if (r && r.status === 401) texte = tr("This server requires an API key: add it under Page settings.", "Ce serveur demande une clé d'API\u00a0: ajoute-la dans Réglages de la page.");
+    else if (quoi === "unload") texte = tr(`Not unloaded: ${msg}.`, `Pas déchargé\u00a0: ${msg}.`);
+    else texte = tr(`${modele} did not load: ${msg}.`, `${modele} n'a pas chargé\u00a0: ${msg}.`);
+  }
+  geste.ok = ok;
+  geste.apres = releveNumero;      // held until a reading that starts after this answer
+  resultatModeles = {genre: ok ? "ok" : "echec", texte};
+  if (mesures) { dessinerModeles(mesures); dessinerPastille(mesures); }
+  relever();
+}
+$("modeles-liste").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-geste]");
+  if (!b || b.disabled) return;
+  const id = (b.closest(".modele") || {}).dataset ? b.closest(".modele").dataset.modele : "";
+  const g = b.dataset.geste;
+  if (g === "use" || g === "unload") { confirmation = {quoi: g, modele: id}; resultatModeles = null; }
+  else if (g === "load") { faireGeste("load", id); return; }
+  else if (g === "annuler") confirmation = null;
+  else if (g === "confirmer" && confirmation) { const c = confirmation; faireGeste(c.quoi, c.modele); return; }
+  if (mesures) dessinerModeles(mesures);
+  if (g === "annuler") { const r = $("modeles-liste").querySelector(`.modele[data-modele="${CSS.escape(id)}"] .modele__actions button`); if (r) r.focus(); }
+});
+$("mo-etat-fermer").onclick = () => { resultatModeles = null; if (mesures) dessinerModeles(mesures); };
+
 // ------------------------------------------------------------------ metrics (/metrics), every second
 let mesures = null, echecs = 0, cleAvertie = false, minuterieReleve = null, releveEnVol = false, releverEncore = false;
 async function relever() {
   if (releveEnVol) { releverEncore = true; return; }         // one poll at a time: this one runs again right after
   releveEnVol = true;
+  const numero = ++releveNumero;                              // (v0.7) numbered from its start: see Models
   clearTimeout(minuterieReleve);
   try {
     // the expert map's arrays only for the Experts tab (24,576 experts make hundreds of KB): a summary otherwise
@@ -446,11 +649,18 @@ async function relever() {
       const depuis = mesures.totals && mesures.totals.since;
       if (depuis && depuisServeur && depuis !== depuisServeur) verifierPage();
       if (depuis) depuisServeur = depuis;
-      // the engine has just loaded again, or serves another context (Engine settings applied, from this page or
-      // another): /health again, for the length steps and the attach button
+      if (geste && geste.apres != null && numero > geste.apres) geste = null;   // (v0.7) a reading after the answer: the server's own state
+      // the engine has just loaded again, serves another context (Engine settings applied, from this page or another), or
+      // is another model (v0.7, Models): /health again, for the length steps and the attach button, and the model's own
+      // sampling defaults (/props answers once it has loaded: 503 during the load, measured) and engine settings
       const chargeait = avant && avant.live && avant.live.state === "loading";
       const charge = mesures.live && mesures.live.state === "loading";
-      if (avant && !charge && (chargeait || (mesures.engine || {}).max_context !== (avant.engine || {}).max_context)) lireSante();
+      const autreModele = avant && (avant.engine || {}).model !== (mesures.engine || {}).model;
+      if (avant && !charge && (chargeait || autreModele || (mesures.engine || {}).max_context !== (avant.engine || {}).max_context)) {
+        lireSante();
+        lireProps();
+        if ((chargeait || autreModele) && (reglagesMoteur || vue === "apropos")) lireReglagesMoteur();
+      }
       // the card on About follows each reading: the load's percent, and the encoder's size once the engine is back
       if (reglagesMoteur && (vue === "apropos" || (reglagesMoteur.state || {}).status === "applying")) dessinerReglagesMoteur();
       if (echecs >= 3) annonce("succes", tr("Server reachable again", "Serveur de nouveau joignable"), "", 3000);
@@ -505,6 +715,14 @@ function dessinerPastille(m) {
   // the GPUs make an image (the image server holds them): the pill says so, from every tab
   const image = Imagier.pastille(m);
   if (image) { poserPastille(image.etat, image.texte); return; }
+  // (v0.7) a gesture of About's Models card: the pill says what the card says, from the click until a reading of the server
+  // agrees (the first reading comes up to a second later; the card and the pill differed meanwhile, seen at 390 px)
+  if (geste && geste.ok !== false && !m.swap) {
+    if (geste.apres == null && geste.quoi === "unload" && live.state !== "unloaded") { poserPastille("attente", tr("Unloading…", "Déchargement…")); return; }
+    if (geste.apres == null && geste.quoi !== "unload" && ["idle", "unloaded", "asleep"].includes(live.state)) { poserPastille("chargement", tr("Loading…", "Chargement…")); return; }
+    if (geste.apres != null && geste.quoi === "unload" && live.state !== "unloaded") { poserPastille("attente", tr("Model unloaded", "Modèle déchargé")); return; }
+    if (geste.apres != null && geste.quoi !== "unload" && live.state === "loading") { poserPastille("repos", tr("Idle", "Au\u00a0repos")); return; }
+  }
   const e = etatDe(live);
   const pct = (live.load || {}).percent;
   const lu = partLue(live);
@@ -541,6 +759,7 @@ function faits(el, lignes) {
     : esc(v)}</dd>`).join("");
 }
 function dessinerApropos(m) {
+  dessinerModeles(m);
   const eng = m.engine || {}, hw = m.hardware || {}, st = m.hardware_static || {};
   // the experts both cards hold, from the tiers the engine publishes (GPU 0's places, GPU 1's experts: 7,311 + 10,501
   // for the Flash-Next); GPU 0's places alone only from an engine that does not publish them
@@ -977,7 +1196,9 @@ async function compterJetons(texte, signal) {
   const j = await r.json();
   return Array.isArray(j.tokens) ? j.tokens.length : null;
 }
-const modeleServi = () => (mesures && mesures.engine && mesures.engine.model) || sante.model || "flash-next";
+// (v0.7) a model chosen in About, or a switch under way: messages go to it (one to the old model would load it back)
+const modeleServi = () => (geste && geste.quoi === "use" && geste.ok !== false && geste.modele) || (mesures && mesures.swap && mesures.swap.to)
+  || (mesures && mesures.engine && mesures.engine.model) || sante.model || "flash-next";
 // Whether this model's template keeps the thinking of earlier turns, measured without the engine: the server
 // counts the same short conversation with and without a thinking block (its token count route).
 async function mesurerGarde() {

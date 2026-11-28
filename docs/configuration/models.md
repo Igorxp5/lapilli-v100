@@ -65,3 +65,40 @@ Clients wait through a swap; they do not get a 503 for it. A streamed response s
 
 `POST /v1/load` with `{"model": NAME}` swaps ahead of a request. `/health` and `/metrics` show the swap's progress. The console prints
 `[server] swap: Flash-Next -> DeepSeek, 2 waiting`.
+
+## On two V100s
+
+Three of the README's recommended packs on one server, each with the options of its own command line there. One runs at a
+time; the page switches between them (below).
+
+```json
+{
+  "version": 2,
+  "models": [
+    { "alias": "qwen3.8-27b", "model": "models/Qwen3.8-27B-QUASAR-NVFP4.basalt", "gpu": "0", "kv": "int8" },
+    { "alias": "flash-next", "model": "models/Qwen3.8-FN-UD-Q4_K_XL.basalt", "gpu": "0,1", "kv": "int8", "mmap-experts": true,
+      "resident-experts": true, "peer-exclusive": true, "vram-reserve-mib": 700, "ram-reserve-mib": 16384 },
+    { "alias": "deepseek-coder", "model": "models/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS.basalt", "gpu": "0,1", "kv": "fp16",
+      "vram-reserve-mib": 700, "ram-reserve-mib": 20480 }
+  ],
+  "server": { "port": 8080 }
+}
+```
+
+`bin\basalt.exe serve --config models.json` from the archive's folder. The context length and the image input stay in the page,
+for each model (About, **Engine settings**).
+
+## In the page
+
+About, **Models**: one row per model of the server, with its state (loaded, loading, not loaded, did not load), its context and
+what it reads.
+
+- **Use** switches the server to that model: it unloads the one running, then loads the other. The row asks first. Requests
+  wait meanwhile, and the page's next messages go to the new model.
+- **Unload** frees the running model's memory on the GPUs; the next message loads it again. It waits while a response is being
+  written.
+- **Load** loads the running model again.
+- A switch asked while another client's response is being written starts when that response ends; the card says so.
+
+With one model, the card shows it with **Unload** and **Load**, and says how to give the server several.
+

@@ -469,6 +469,28 @@ div.outil__cle { margin: 0 0 6px; }
 .etat-moteur[data-genre] .btn--mini { color: inherit; }
 .btn--mini { width: 26px; height: 26px; margin-top: 1px; border-radius: 8px; }
 .btn--mini .ic { width: 14px; height: 14px; }
+/* (v0.7) Models: one row per model the server runs, its state and its gesture; before a switch or an unload, the row asks */
+.modeles { display: flex; flex-direction: column; }
+.modele { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; min-width: 0; }
+.modele:first-child { padding-top: 0; }
+.modele:last-child { padding-bottom: 0; }
+.modele + .modele { border-top: 1px solid var(--ligne-douce); }
+.modele__point { width: 8px; height: 8px; flex: none; align-self: flex-start; margin-top: 7px; border-radius: 50%; background: var(--encre-douce); opacity: .45; }
+.modele[data-etat="loaded"] .modele__point { background: var(--succes); opacity: 1; }
+.modele[data-etat="asleep"] .modele__point { background: var(--succes); opacity: .55; }
+.modele[data-etat="loading"] .modele__point { background: var(--attente); opacity: 1; }
+.modele[data-etat="failed"] .modele__point { background: var(--danger); opacity: 1; }
+.modele__texte { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.modele__nom { font-size: 14px; font-weight: 600; color: var(--encre); overflow-wrap: anywhere; }
+/* the facts break between their pieces (each one a flex item: never cut), with the page's own dot between two pieces */
+.modele__infos { display: flex; flex-wrap: wrap; }
+.modele__erreur { color: var(--danger-texte); overflow-wrap: anywhere; }
+.modele__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.modele__confirmer { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-left: 20px; padding: 10px 12px;
+                     border-radius: 10px; background: var(--surface-2); color: var(--encre); min-width: 0; }
+.modele__confirmer > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+/* the card's state line holds its words, its icon and its cross close together (as in Engine settings), never a whole band */
+.carte > .etat-moteur { align-self: flex-start; }
 /* a command-line flag in a note: its two hyphens stay two hyphens (the text font joins them into one long dash) */
 .drapeau { font-family: var(--police-mono); font-size: .92em; white-space: nowrap; }
 .ic[hidden] { display: none; }

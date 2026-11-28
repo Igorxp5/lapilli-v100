@@ -427,6 +427,17 @@
   <!-- ================================ About ================================ -->
   <section class="vue vue--defile" id="vue-apropos" role="tabpanel" aria-labelledby="onglet-apropos" hidden>
     <div class="apropos">
+      <div class="carte" id="carte-modeles" hidden>
+        <span class="carte__titre" data-fr="Modèles">Models</span>
+        <div class="modeles" id="modeles-liste"></div>
+        <div class="etat-moteur" id="mo-etat-boite" hidden>
+          <svg class="ic" id="mo-etat-ic" hidden><use href="web/lapilli-icons.svg#i-succes"/></svg>
+          <span class="petit" id="mo-etat" role="status"></span>
+          <button class="btn btn--icone btn--mini" id="mo-etat-fermer" type="button" aria-label="Dismiss" data-fr-aria-label="Fermer" title="Close" data-fr-title="Fermer" hidden>
+            <svg class="ic"><use href="web/lapilli-icons.svg#i-croix"/></svg></button>
+        </div>
+        <p class="doux petit" id="modeles-aide"></p>
+      </div>
       <div class="carte">
         <span class="carte__titre" data-fr="Modèle et moteur">Model and engine</span>
         <dl class="faits" id="faits-moteur"></dl>

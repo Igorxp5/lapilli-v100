@@ -103,7 +103,8 @@ Face page.
 
 The context length and the image input are set in the page (About, **Engine settings**) and kept for each model file:
 without a choice, 65,536 tokens and images on when the pack carries a vision encoder. The commands below leave them to the
-page; `--max-context N` or `--vision` on the command line override it.
+page; `--max-context N` or `--vision` on the command line override it. Several packs can share one server: list them in a config
+file and switch between them in the page (About, **Models**), as in [docs/configuration/models.md](docs/configuration/models.md#on-two-v100s).
 
 ### Qwen3.8-27B, on one V100
 
